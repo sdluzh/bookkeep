@@ -21,6 +21,13 @@ allprojects {
         google()
         jcenter()
         maven { url 'https://jitpack.io' }
+        mavenCentral()
+        maven {url 'http://developer.huawei.com/repo/'}
+        maven {
+            url 'http://maven.aliyun.com/nexus/content/repositories/releases/'
+        }
+
+        maven { url 'https://maven.aliyun.com/repository/public/' }
     }
 }
 

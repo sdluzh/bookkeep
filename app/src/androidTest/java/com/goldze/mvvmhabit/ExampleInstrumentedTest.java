@@ -1,4 +1,4 @@
-package com.goldze.mvvmhabit;
+package com.luzh.account;
 
 import android.content.Context;
 import android.support.test.InstrumentationRegistry;
@@ -21,6 +21,6 @@ public class ExampleInstrumentedTest {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getTargetContext();
 
-        assertEquals("com.goldze.mvvmhabit", appContext.getPackageName());
+        assertEquals("com.luzh.account", appContext.getPackageName());
     }
 }

@@ -3,7 +3,7 @@
 
     <data>
 
-        <import type="com.goldze.mvvmhabit.ui.main.DemoViewModel" />
+        <import type="com.luzh.account.ui.main.DemoViewModel" />
 
         <variable
             name="viewModel"

@@ -1,4 +1,4 @@
-package me.goldze.mvvmhabit;
+package me.luzh.mvvmhabit;
 
 import org.junit.Test;
 

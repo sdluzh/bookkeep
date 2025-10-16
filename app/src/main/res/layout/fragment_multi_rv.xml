@@ -3,15 +3,15 @@
 
     <data>
 
-        <import type="com.goldze.mvvmhabit.ui.rv_multi.MultiRecycleViewModel" />
+        <import type="com.luzh.account.ui.rv_multi.MultiRecycleViewModel" />
 
         <variable
             name="viewModel"
             type="MultiRecycleViewModel" />
 
-        <import type="me.goldze.mvvmhabit.binding.viewadapter.recyclerview.LayoutManagers" />
+        <import type="me.luzh.mvvmhabit.binding.viewadapter.recyclerview.LayoutManagers" />
 
-        <import type="me.goldze.mvvmhabit.binding.viewadapter.recyclerview.LineManagers" />
+        <import type="me.luzh.mvvmhabit.binding.viewadapter.recyclerview.LineManagers" />
     </data>
 
     <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
