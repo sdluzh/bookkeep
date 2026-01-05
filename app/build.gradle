@@ -41,7 +41,10 @@ dependencies {
     //内存泄漏测试
     debugImplementation 'com.squareup.leakcanary:leakcanary-android:1.6.3'
     debugImplementation 'com.squareup.leakcanary:leakcanary-support-fragment:1.6.3'
-    //room数据库
-    implementation 'androidx.room:room-common-jvm:2.8.4'
-    implementation 'androidx.room:room-runtime-android:2.8.4'
+    // Room数据库依赖
+    implementation "androidx.room:room-runtime:2.4.3"
+    annotationProcessor "androidx.room:room-compiler:2.4.3"
+    // 如果使用Java 8或更高版本，可以使用kapt替代annotationProcessor（如果使用Kotlin）
+    // kapt "androidx.room:room-compiler:2.4.3"
+
 }
