@@ -1,10 +1,9 @@
 
-package com.luzh.account.data;
+package com.luzh.account.data.db;
 
 import android.content.Context;
 
 
-import com.luzh.account.data.db.AppDatabase;
 import com.luzh.account.entity.BillEntity;
 
 import java.util.List;
@@ -24,4 +23,6 @@ public class BillRepository {
     public List<BillEntity> getBills() {
         return db.billDao().getAll();
     }
+
+
 }

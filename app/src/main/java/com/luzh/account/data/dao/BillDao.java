@@ -16,6 +16,6 @@ public interface BillDao {
     @Insert
     void insert(BillEntity bill);
 
-    @Query("SELECT * FROM bill ORDER BY time DESC")
+    @Query("SELECT * FROM bill ORDER BY bill_time DESC")
     List<BillEntity> getAll();
 }

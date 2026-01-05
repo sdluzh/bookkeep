@@ -2,6 +2,7 @@ package com.luzh.account.app;
 
 import com.luzh.account.BuildConfig;
 import com.luzh.account.R;
+import com.luzh.account.data.db.AppDatabase;
 import com.luzh.account.ui.login.LoginActivity;
 import com.squareup.leakcanary.LeakCanary;
 
@@ -25,6 +26,7 @@ public class AppApplication extends BaseApplication {
         if (!LeakCanary.isInAnalyzerProcess(this)) {
             LeakCanary.install(this);
         }
+        AppDatabase.getInstance(this);
     }
 
     private void initCrash() {
