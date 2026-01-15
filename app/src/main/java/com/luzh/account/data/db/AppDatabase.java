@@ -46,7 +46,7 @@ public abstract class AppDatabase extends RoomDatabase {
             INSTANCE = Room.databaseBuilder(//构建数据库
                             context.getApplicationContext(),
                             AppDatabase.class,
-                            "china_medic.db"
+                            "family_ledger.db"
                     )
                     .allowMainThreadQueries()//允许主线程查询（仅用于调试
                     .build();
