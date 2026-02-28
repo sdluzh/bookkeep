@@ -48,16 +48,16 @@ public abstract class ApiDisposableObserver<T> extends DisposableObserver<T> {
         switch (baseResponse.getCode()) {
             case CodeRule.CODE_200:
                 //请求成功, 正确的操作方式
-                onResult((T) baseResponse.getResult());
+                onResult((T) baseResponse.getData());
                 break;
             case CodeRule.CODE_220:
                 // 请求成功, 正确的操作方式, 并消息提示
-                onResult((T) baseResponse.getResult());
+                onResult((T) baseResponse.getData());
                 break;
             case CodeRule.CODE_300:
                 //请求失败，不打印Message
                 KLog.e("请求失败");
-                ToastUtils.showShort("错误代码:", baseResponse.getCode());
+                ToastUtils.showShort("错误代码:" + baseResponse.getCode());
                 break;
             case CodeRule.CODE_330:
                 //请求失败，打印Message
@@ -65,7 +65,7 @@ public abstract class ApiDisposableObserver<T> extends DisposableObserver<T> {
                 break;
             case CodeRule.CODE_500:
                 //服务器内部异常
-                ToastUtils.showShort("错误代码:", baseResponse.getCode());
+                ToastUtils.showShort("错误代码:" + baseResponse.getCode());
                 break;
             case CodeRule.CODE_503:
                 //参数为空
@@ -87,10 +87,14 @@ public abstract class ApiDisposableObserver<T> extends DisposableObserver<T> {
                 ToastUtils.showShort("请先登录");
                 break;
             case CodeRule.CODE_551:
-                ToastUtils.showShort("错误代码:", baseResponse.getCode());
+                ToastUtils.showShort("错误代码:"+ baseResponse.getCode() + " message：" + baseResponse.getMessage());
+                break;
+
+            case CodeRule.CODE_1109:
+                ToastUtils.showShort(baseResponse.getMessage());
                 break;
             default:
-                ToastUtils.showShort("错误代码:", baseResponse.getCode());
+                ToastUtils.showShort("错误代码:" + baseResponse.getCode());
                 break;
         }
     }
@@ -116,5 +120,7 @@ public abstract class ApiDisposableObserver<T> extends DisposableObserver<T> {
         static final int CODE_530 = 530;
         //请求的操作异常终止：未知的页面类型
         static final int CODE_551 = 551;
+        //用户存在
+        static final int CODE_1109 = 1109;
     }
 }

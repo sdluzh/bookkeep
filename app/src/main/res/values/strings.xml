@@ -1,3 +1,104 @@
 <resources>
-    <string name="app_name">MVVMHabit-sample</string>
+    <string name="app_name">记账本</string>
+
+
+    <!-- 收支类型 -->
+    <string name="income">收入</string>
+    <string name="expense">支出</string>
+    <string name="balance">余额</string>
+    <!-- 统计相关 -->
+    <string name="total_income">总收入</string>
+    <string name="total_expense">总支出</string>
+    <string name="total_balance">总余额</string>
+    <string name="month_income">本月收入</string>
+    <string name="month_expense">本月支出</string>
+    <string name="month_balance">本月结余</string>
+    <string name="day_income">今日收入</string>
+    <string name="day_expense">今日支出</string>
+    <string name="day_balance">今日结余</string>
+
+
+
+    <!-- 提示消息 -->
+    <string name="success">操作成功</string>
+    <string name="failed">操作失败</string>
+    <string name="loading">加载中...</string>
+    <string name="saving">保存中...</string>
+    <string name="deleting">删除中...</string>
+    <string name="please_wait">请稍候...</string>
+    <string name="network_error">网络错误</string>
+    <string name="no_data">暂无数据</string>
+    <string name="load_more">加载更多</string>
+    <string name="no_more_data">没有更多数据了</string>
+    <string name="pull_to_refresh">下拉刷新</string>
+    <string name="release_to_refresh">释放立即刷新</string>
+    <string name="refreshing">正在刷新...</string>
+    <string name="refresh_complete">刷新完成</string>
+
+
+    <string name="add_asset">新增资产</string>
+
+
+    <!-- 个人中心 -->
+    <string name="user_center">个人中心</string>
+    <string name="user_avatar">用户头像</string>
+    <string name="user_name">用户名</string>
+    <string name="notification_setting">通知设置</string>
+    <string name="data_management">数据管理</string>
+    <string name="data_export">数据导出</string>
+    <string name="data_import">数据导入</string>
+    <string name="budget_setting">预算设置</string>
+    <string name="reminder_setting">提醒设置</string>
+    <string name="system_setting">系统设置</string>
+    <string name="about_us">关于我们</string>
+    <string name="check_update">检查更新</string>
+    <string name="feedback">意见反馈</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="user_agreement">用户协议</string>
+    <string name="clear_cache">清除缓存</string>
+    <string name="logout">退出登录</string>
+
+
+    <!-- 其他 -->
+    <string name="version">版本</string>
+    <string name="copyright">版权所有</string>
+    <string name="all_rights_reserved">版权所有</string>
+    <string name="thank_you">感谢使用</string>
+    <string name="contact_us">联系我们</string>
+    <string name="official_website">官方网站</string>
+    <string name="service_hotline">服务热线</string>
+    <string name="email">邮箱</string>
+    <string name="wechat">微信</string>
+
+
+    <!-- 通用按钮 -->
+    <string name="confirm">确定</string>
+    <string name="cancel">取消</string>
+    <string name="save">保存</string>
+    <string name="delete">删除</string>
+    <string name="edit">编辑</string>
+    <string name="add">添加</string>
+    <string name="update">更新</string>
+    <string name="search">搜索</string>
+    <string name="clear">清除</string>
+    <string name="refresh">刷新</string>
+    <string name="close">关闭</string>
+    <string name="back">返回</string>
+    <string name="next">下一步</string>
+    <string name="finish">完成</string>
+    <string name="skip">跳过</string>
+
+
+    <!-- 分类相关 -->
+    <string name="category_management">分类管理</string>
+    <string name="expense_category">支出分类</string>
+    <string name="income_category">收入分类</string>
+    <string name="add_category">添加分类</string>
+    <string name="edit_category">编辑分类</string>
+    <string name="category_name">分类名称</string>
+    <string name="category_icon">分类图标</string>
+    <string name="category_color">分类颜色</string>
+    <string name="default_category">默认分类</string>
+
+
 </resources>

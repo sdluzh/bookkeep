@@ -22,6 +22,13 @@ android {
     dataBinding {
         enabled true
     }
+
+
+    compileOptions {
+        sourceCompatibility 1.8
+        targetCompatibility 1.8
+
+    }
 }
 
 dependencies {
@@ -46,5 +53,9 @@ dependencies {
     annotationProcessor "androidx.room:room-compiler:2.4.3"
     // 如果使用Java 8或更高版本，可以使用kapt替代annotationProcessor（如果使用Kotlin）
     // kapt "androidx.room:room-compiler:2.4.3"
+
+    // 圆形图片
+    implementation 'de.hdodenhof:circleimageview:3.1.0'
+
 
 }

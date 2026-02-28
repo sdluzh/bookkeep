@@ -7,4 +7,23 @@
     <color name="textColorHint">#A0A0A0</color>
     <color name="textColorVice">#6C6C6C</color>
     <color name="viewLineColor">#F0F0F0</color>
+    <color name="tv_text_colors_mi">#656565</color>
+
+    <color name="appBgBtnPressed">#008560</color>
+    <color name="appBgBtnDisabled">#99aaaaaa</color>
+
+    <!-- 文本颜色 -->
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="text_hint">#9E9E9E</color>
+    <color name="text_white">#FFFFFF</color>
+
+    <!-- 分割线颜色 -->
+    <color name="divider">#E0E0E0</color>
+
+    <!-- 收支颜色 -->
+    <color name="color_income">#4CAF50</color>
+    <color name="color_expense">#F44336</color>
+
+
 </resources>

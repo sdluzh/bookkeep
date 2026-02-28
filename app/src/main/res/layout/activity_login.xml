@@ -6,7 +6,7 @@
 
         <variable
             name="viewModel"
-            type="com.luzh.account.ui.login.LoginViewModel" />
+            type="com.luzh.bookkeep.ui.login.LoginViewModel" />
     </data>
 
     <RelativeLayout
@@ -32,6 +32,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:src="@mipmap/logo" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="欢迎登录家庭记账本"
+                android:textColor="@color/textColor"
+                android:textSize="20sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -153,10 +160,11 @@
 
             <TextView
                 android:gravity="center"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="模拟一个登陆操作,随便输入账号密码点击登录即可进入"
-                android:textColor="#EE1010" />
+                android:text="没有账号，去注册"
+                android:textColor="#EE1010"
+                binding:onClickCommand="@{viewModel.registerOnClickCommand}"/>
         </LinearLayout>
     </RelativeLayout>
 </layout>

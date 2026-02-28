@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:binding="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data>
+        <import type="android.view.View" />
+        <import type="com.luzh.bookkeep.ui.addaccount.adapter.AccountAddItemViewModel" />
+
+        <variable
+            name="viewModel"
+            type="AccountAddItemViewModel" />
+    </data>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?android:selectableItemBackground"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:orientation="horizontal"
+                android:layout_marginHorizontal="5dp">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1">
+
+                    <EditText
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:inputType="numberDecimal"
+                        android:hint="0.00"
+                        android:text="@={viewModel.billMoney}"
+                        android:textColor="#008000"
+                        android:textColorHint="#008000"
+                        android:textSize="35sp"
+                        android:paddingLeft="5dp"
+                        android:visibility="@{viewModel.text.equals(`支出`) ? View.VISIBLE : View.GONE }"/>
+
+                    <EditText
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:inputType="numberDecimal"
+                        android:hint="0.00"
+                        android:textColorHint="#FF0000"
+                        android:text="@={viewModel.billMoney}"
+                        android:textColor="#FF0000"
+                        android:textSize="35sp"
+                        android:paddingLeft="5dp"
+                        android:visibility="@{viewModel.text.equals(`收入`) ? View.VISIBLE : View.GONE }"/>
+
+                    <EditText
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:inputType="numberDecimal"
+                        android:hint="0.00"
+                        android:textColorHint="#000000"
+                        android:text="@={viewModel.billMoney}"
+                        android:textColor="#000000"
+                        android:textSize="35sp"
+                        android:paddingLeft="5dp"
+                        android:visibility="@{viewModel.text.equals(`转账`) ? View.VISIBLE : View.GONE }"/>
+
+                </RelativeLayout>
+
+
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="5"
+                    >
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="@{(viewModel.addBillPhotoLocal.length() > 0 || viewModel.addBillPhoto.length() > 0) ? View.VISIBLE : View.GONE }"
+                        >
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            url="@{viewModel.addBillPhoto.length() > 0 ? viewModel.addBillPhoto : viewModel.addBillPhotoLocal}"
+                            android:layout_gravity="center"
+                            />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="X"
+                            android:textColor="#FF0000"
+                            android:textSize="19sp"
+                            android:layout_alignParentRight="true"
+                            android:layout_margin="5dp"
+                            binding:onClickCommand="@{viewModel.DeleteBillPhotoOnClickCommand}"/>
+
+
+
+                    </RelativeLayout>
+
+
+
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginVertical="15dp"
+                        android:layout_marginHorizontal="10dp"
+                        binding:onClickCommand="@{viewModel.AddBillPhotoOnClickCommand}"
+                        android:visibility="@{(viewModel.addBillPhotoLocal.length() > 0 || viewModel.addBillPhoto.length() > 0) ? View.GONE : View.VISIBLE }"
+                        >
+
+                        <ImageView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:src="@mipmap/icon_add_camera"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="拍照"
+                            android:textColor="#1D1D1D"
+                            android:textSize="10sp" />
+
+                    </LinearLayout>
+
+                </RelativeLayout>
+
+
+
+
+
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#F0F0F0"
+                android:layout_marginHorizontal="15dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginHorizontal="10dp"
+                android:layout_marginVertical="7dp"
+                android:visibility="@{viewModel.text.equals(`转账`) ? View.GONE : View.VISIBLE }">
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@mipmap/icon_add_sort"
+                    android:layout_gravity="center"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="分类"
+                    android:textColor="#666666"
+                    android:textSize="18sp"
+                    android:layout_marginLeft="8dp"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="horizontal"
+                    android:layout_marginLeft="10dp"
+                    binding:onClickCommand="@{viewModel.AddBillSortOnClickCommand}"
+                    >
+
+                    <TextView
+                        android:visibility="gone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="@{viewModel.addBillSort}"
+                        android:textColor="#1D1D1D"
+                        android:textSize="20sp"
+                        />
+                    <TextView
+                        android:visibility="gone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text=" > "
+                        android:textColor="#666666"
+                        android:textSize="20sp"
+                        android:layout_marginHorizontal="4dp"
+                        />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="@{viewModel.addBillSortTwo}"
+                        android:textColor="#1D1D1D"
+                        android:textSize="20sp"
+                        />
+
+                </LinearLayout>
+
+
+
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginHorizontal="10dp"
+                android:layout_marginVertical="7dp"
+                >
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@mipmap/icon_add_account"
+                    android:layout_gravity="center"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="账户"
+                    android:textColor="#666666"
+                    android:textSize="18sp"
+                    android:layout_marginLeft="8dp"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="horizontal"
+                    android:layout_marginLeft="10dp"
+                    >
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="@{viewModel.addBillSort}"
+                        android:textColor="#1D1D1D"
+                        android:textSize="20sp"
+                        binding:onClickCommand="@{viewModel.AddBillSortOneOnClickCommand}"
+                        />
+
+
+
+                </LinearLayout>
+
+
+
+
+            </LinearLayout>
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginHorizontal="10dp"
+                android:layout_marginVertical="7dp">
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@mipmap/icon_add_time"
+                    android:layout_gravity="center"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="时间"
+                    android:textColor="#666666"
+                    android:textSize="18sp"
+                    android:layout_marginLeft="8dp"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="10dp"
+                    android:layout_weight="1"
+                    binding:onClickCommand="@{viewModel.AddBillTimeOnClickCommand}"
+                    android:text="@{viewModel.addBillTime}"
+                    android:textColor="#1D1D1D"
+                    android:textSize="20sp" />
+
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginHorizontal="10dp"
+                android:layout_marginVertical="7dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:src="@mipmap/icon_add_remark"
+                        android:layout_gravity="center"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="备注"
+                        android:textColor="#666666"
+                        android:textSize="18sp"
+                        android:layout_marginLeft="8dp"/>
+
+
+                </LinearLayout>
+
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="100dp"
+                    android:background="@drawable/bg_add_bill_remark"
+                    android:layout_marginTop="8dp"
+                    >
+
+                    <EditText
+                        android:id="@+id/et_remark"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@null"
+                        android:inputType="textMultiLine"
+                        android:text="@={viewModel.etRemark}"
+                        android:textColor="#1D1D1D"
+                        android:textSize="15sp"
+                        android:minLines="3"
+                        android:paddingLeft="5dp"
+                        android:layout_gravity="top"
+                        android:gravity="top"
+                        />
+
+
+                </LinearLayout>
+
+
+
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+
+
+
+
+
+    </RelativeLayout>
+</layout>

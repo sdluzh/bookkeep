@@ -74,4 +74,10 @@ dependencies {
     //Google LiveData和ViewModel组件
     api rootProject.ext.dependencies["lifecycle-extensions"]
     annotationProcessor rootProject.ext.dependencies["lifecycle-compiler"]
+
+    api rootProject.ext.dependencies["qiniu"]
+    api rootProject.ext.dependencies["liveEventBus"]
+    api rootProject.ext.dependencies["compressor"]
+    api rootProject.ext.dependencies["xpopup"]
+    api rootProject.ext.dependencies["mp-android-chart"]
 }
