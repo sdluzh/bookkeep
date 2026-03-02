@@ -23,8 +23,12 @@ public class BillListItemRecycleItemViewModel extends MultiItemViewModel<BillLis
 
     public ObservableField<String> distance = new ObservableField<>("");
     public ObservableField<String> imgBillPhotoUrl = new ObservableField<>("");
+    public ObservableField<String> billTime = new ObservableField<>("");
+    public ObservableField<String> billType = new ObservableField<>("");
+//    public ObservableField<Integer> billTypeId = new ObservableField<>(0);
 
-
+    // 添加账单类型字段用于颜色判断
+    public int billTypeId = 0;
     public BillListItemRecycleItemViewModel(@NonNull BillListFragmentViewModel viewModel) {
         super(viewModel);
 
@@ -34,15 +38,14 @@ public class BillListItemRecycleItemViewModel extends MultiItemViewModel<BillLis
     public BindingCommand itemClick = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            ToastUtils.showShort("我是lb布局");
-
+            ToastUtils.showShort("点击了账单项目");
         }
     });
 
     public BindingCommand imgOnClick = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            ToastUtils.showShort("我是tu");
+            ToastUtils.showShort("点击了图片" + billTypeId);
 
         }
     });

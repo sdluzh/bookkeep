@@ -33,5 +33,11 @@ public interface BillClassTypeDao {
 
     @Query("SELECT * FROM bill_class_type WHERE bill_class_name = :classType")
     BillClassTypeEntity getCillClassTypeByName(String classType);
+
+    @Query("SELECT bill_class_name FROM bill_class_type WHERE id = :billTypeId")
+    String getCillClassTypeById(int billTypeId);
+
+    @Query("SELECT bill_class_type FROM bill_class_type WHERE id = :billTypeId")
+    String getCillClassTypeByTypeId(int billTypeId);
 }
 

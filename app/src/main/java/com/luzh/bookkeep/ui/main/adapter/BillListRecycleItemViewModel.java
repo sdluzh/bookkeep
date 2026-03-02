@@ -2,6 +2,7 @@ package com.luzh.bookkeep.ui.main.adapter;
 
 import androidx.annotation.NonNull;
 import androidx.databinding.ObservableArrayList;
+import androidx.databinding.ObservableField;
 import androidx.databinding.ObservableList;
 
 import com.luzh.bookkeep.BR;
@@ -24,7 +25,9 @@ import me.tatarka.bindingcollectionadapter2.OnItemBind;
 
 public class BillListRecycleItemViewModel extends MultiItemViewModel<BillListFragmentViewModel> {
     public BillListEntity billListEntity = new BillListEntity();
-
+    // 添加每日收支统计字段
+    public ObservableField<String> dayIncome = new ObservableField<>("0.00");
+    public ObservableField<String> dayExpense = new ObservableField<>("0.00");
 
 
     public ObservableList<BillListItemRecycleItemViewModel> observableList = new ObservableArrayList<>();
@@ -41,6 +44,8 @@ public class BillListRecycleItemViewModel extends MultiItemViewModel<BillListFra
     public BillListRecycleItemViewModel(@NonNull BillListFragmentViewModel viewModel,BillListEntity billListEntity) {
         super(viewModel);
         this.billListEntity = billListEntity;
+
+        
 //        observableList.clear();
 //        for (BillListEntity.BillListBean bean : billListEntity.getBillList()) {
 //            observableList.add(new BillListItemRecycleItemViewModel(viewModel,bean));
@@ -54,7 +59,7 @@ public class BillListRecycleItemViewModel extends MultiItemViewModel<BillListFra
         @Override
         public void call() {
 
-            ToastUtils.showShort("我是f布局");
+            ToastUtils.showShort("点击了日期: " + billListEntity.billTime);
         }
     });
 }

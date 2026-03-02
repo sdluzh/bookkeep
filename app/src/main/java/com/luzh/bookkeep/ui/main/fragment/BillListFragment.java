@@ -63,16 +63,20 @@ public class BillListFragment extends BaseFragment<FragmentBillListBinding,BillL
                 Log.d("TAG", "onTabSelected: " + position);
                 switch (position) {
                     case 0:
-//                        viewModel.getAllBills();
+                        // 全部
+                        viewModel.loadBillsByFilter(0);
                         break;
                     case 1:
-//                        viewModel.getTodayBills();
+                        // 今日
+                        viewModel.loadBillsByFilter(1);
                         break;
                     case 2:
-//                        viewModel.getWeekBills();
+                        // 本周
+                        viewModel.loadBillsByFilter(2);
                         break;
                     case 3:
-//                        viewModel.getMonthBills();
+                        // 本月
+                        viewModel.loadBillsByFilter(3);
                         break;
                 }
             }

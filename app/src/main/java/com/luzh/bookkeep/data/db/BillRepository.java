@@ -94,4 +94,13 @@ public class BillRepository {
         UserEntity userOnLine = db.userDao().getUserOnLine();
         return db.billBookDao().getBookNameByName(userOnLine.id,s);
     }
+
+    public String getCillClassTypeById(int billTypeId) {
+        return  db.billClassTypeDao().getCillClassTypeById(billTypeId);
+    }
+
+    public int getCillClassTypeByTypeId(int billTypeId) {
+        String cillClassTypeByTypeId = db.billClassTypeDao().getCillClassTypeByTypeId(billTypeId);
+        return cillClassTypeByTypeId == null ? 0 : cillClassTypeByTypeId.equals("支出") ? BillClassTypeEntity.TYPE_EXPENSE : BillClassTypeEntity.TYPE_INCOME;
+    }
 }
