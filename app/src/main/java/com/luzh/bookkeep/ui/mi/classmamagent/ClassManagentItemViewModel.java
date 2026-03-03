@@ -24,7 +24,7 @@ public class ClassManagentItemViewModel extends ItemViewModel<ClassManagentViewM
         super(viewModel);
         this.mBillClassTypeEntity.set(billClassTypeEntity);
         this.name.set(billClassTypeEntity.billName);
-        this.icon.set("http://pic.sdluzh.top/" + billClassTypeEntity.billIcon);
+        this.icon.set("http://pics.jjsos.cn/" + billClassTypeEntity.billIcon);
     }
 
     //条目的点击事件

@@ -18,7 +18,7 @@
 
     </data>
 
-    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="bottom|left"
@@ -70,7 +70,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
-                                android:text="¥0.00"
+                                android:text="@{viewModel.totalAssets}"
                                 android:textColor="@color/text_primary"
                                 android:textSize="28sp"
                                 android:textStyle="bold" />
@@ -80,7 +80,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:text="共 0 个账户"
+                                android:text="@{viewModel.assetCount}"
                                 android:textColor="@color/text_hint"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -146,7 +146,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
-                                        android:text="¥0.00"
+                                        android:text="@{viewModel.cashAssets}"
                                         android:textColor="@color/text_primary"
                                         android:textSize="14sp"
                                         android:textStyle="bold" />
@@ -179,7 +179,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
-                                        android:text="¥0.00"
+                                        android:text="@{viewModel.bankCardAssets}"
                                         android:textColor="@color/text_primary"
                                         android:textSize="14sp"
                                         android:textStyle="bold" />
@@ -212,7 +212,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
-                                        android:text="¥0.00"
+                                        android:text="@{viewModel.alipayAssets}"
                                         android:textColor="@color/text_primary"
                                         android:textSize="14sp"
                                         android:textStyle="bold" />
@@ -245,7 +245,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
-                                        android:text="¥0.00"
+                                        android:text="@{viewModel.wechatAssets}"
                                         android:textColor="@color/text_primary"
                                         android:textSize="14sp"
                                         android:textStyle="bold" />
@@ -278,7 +278,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
-                                        android:text="¥0.00"
+                                        android:text="@{viewModel.investmentAssets}"
                                         android:textColor="@color/text_primary"
                                         android:textSize="14sp"
                                         android:textStyle="bold" />
@@ -311,7 +311,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
-                                        android:text="¥0.00"
+                                        android:text="@{viewModel.otherAssets}"
                                         android:textColor="@color/text_primary"
                                         android:textSize="14sp"
                                         android:textStyle="bold" />
@@ -409,9 +409,12 @@
             android:layout_gravity="bottom|end"
             android:layout_margin="16dp"
             android:contentDescription="@string/add_asset"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentBottom="true"
             android:src="@android:drawable/ic_input_add"
+            binding:onClickCommand="@{viewModel.addAccountCommand}"
             app:backgroundTint="@color/colorPrimary"
             app:tint="@color/white" />
 
-    </LinearLayout>
+    </RelativeLayout>
 </layout>

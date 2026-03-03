@@ -101,4 +101,8 @@
     <string name="default_category">默认分类</string>
 
 
+    <string name="add_account">添加账户</string>
+    <string name="edit_account">编辑账户</string>
+
+
 </resources>

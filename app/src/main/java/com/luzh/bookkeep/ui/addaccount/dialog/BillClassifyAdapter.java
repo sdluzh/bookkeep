@@ -41,7 +41,7 @@ public class BillClassifyAdapter extends RecyclerView.Adapter<BillClassifyAdapte
 //        holder.imgIcon.setImageResource(iconRes);
 
         Glide.with(holder.itemView.getContext())
-                .load("http://pic.sdluzh.top/"+item.billIcon) // 假设 getClassifyIcon() 返回的是网络图片 URL
+                .load("http://pics.jjsos.cn/"+item.billIcon) // 假设 getClassifyIcon() 返回的是网络图片 URL
                 .into(holder.imgIcon);
 
         holder.itemView.setOnClickListener(v -> {

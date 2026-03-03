@@ -28,4 +28,19 @@ public class AccountFragment extends BaseFragment<FragmentAccountBinding, Accoun
         return BR.viewModel;
     }
 
+    @Override
+    public void initData() {
+        super.initData();
+        viewModel.initContext(getActivity());
+        viewModel.initData();
+
+        // 设置下拉刷新
+        binding.swipeRefreshLayout.setOnRefreshListener(() -> {
+            viewModel.loadAllAccounts();
+            binding.swipeRefreshLayout.setRefreshing(false);
+        });
+
+
+    }
+
 }

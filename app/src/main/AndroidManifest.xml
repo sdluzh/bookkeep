@@ -39,6 +39,8 @@
             tools:ignore="Instantiatable" />
         <activity android:name="com.luzh.bookkeep.ui.addaccount.AccountAddActivity"
             tools:ignore="Instantiatable" />
+        <activity android:name="com.luzh.bookkeep.ui.account.AccountEditActivity"
+            tools:ignore="Instantiatable" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

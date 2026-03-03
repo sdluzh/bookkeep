@@ -285,7 +285,7 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
                                         if (info.isOK()) {
                                             savePhotoImg(response.optString("hash"), luzh);
 
-                                            itemViewModelSetString(false, "http://pic.sdluzh.top/" + response.optString("hash"));
+                                            itemViewModelSetString(false, "http://pics.jjsos.cn/" + response.optString("hash"));
 
                                         } else {
                                             ToastUtils.showLong("当前网络信号异常，请尽快恢复网络");

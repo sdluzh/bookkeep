@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Application;
 
 import com.luzh.bookkeep.data.DemoRepository;
+import com.luzh.bookkeep.ui.account.AccountEditViewModel;
 import com.luzh.bookkeep.ui.addaccount.AccountAddViewModel;
 import com.luzh.bookkeep.ui.login.LoginViewModel;
 import com.luzh.bookkeep.ui.main.MainViewModel;
@@ -70,6 +71,8 @@ public class AppViewModelFactory extends ViewModelProvider.NewInstanceFactory {
             return (T) new ClassManagentViewModel(mApplication, mRepository);
         } else if (modelClass.isAssignableFrom(AccountAddViewModel.class)) {
             return (T) new AccountAddViewModel(mApplication, mRepository);
+        } else if (modelClass.isAssignableFrom(AccountEditViewModel.class)) {
+            return (T) new AccountEditViewModel(mApplication, mRepository);
         }
 
         throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass.getName());

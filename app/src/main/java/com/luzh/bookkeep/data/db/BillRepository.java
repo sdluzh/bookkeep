@@ -4,6 +4,7 @@ package com.luzh.bookkeep.data.db;
 import android.content.Context;
 
 
+import com.luzh.bookkeep.entity.AccountEntity;
 import com.luzh.bookkeep.entity.BillBook;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
@@ -105,6 +106,45 @@ public class BillRepository {
     }
 
     public String getCategoryNameById(int billTypeId) {
-        return  db.billClassTypeDao().getCategoryNameById(billTypeId);
+        return db.billClassTypeDao().getCategoryNameById(billTypeId);
     }
+
+
+    // 资产相关方法
+    public void addAccount(AccountEntity account) {
+        db.accountDao().insert(account);
+    }
+
+    public List<AccountEntity> getAllAccounts() {
+        return db.accountDao().getAll();
+    }
+
+    public List<AccountEntity> getAccountsByUserId(String userId) {
+        return db.accountDao().getByUserId(userId);
+    }
+
+    public List<AccountEntity> getAccountsByType(String type) {
+        return db.accountDao().getByType(type);
+    }
+
+    public double getTotalBalance() {
+        return db.accountDao().getTotalBalance();
+    }
+
+    public double getBalanceByType(String type) {
+        return db.accountDao().getBalanceByType(type);
+    }
+
+    public void updateAccount(AccountEntity account) {
+        db.accountDao().update(account);
+    }
+
+    public void deleteAccount(AccountEntity account) {
+        db.accountDao().delete(account);
+    }
+
+    public void deleteAccountById(int id) {
+        db.accountDao().deleteById(id);
+    }
+
 }
