@@ -103,4 +103,8 @@ public class BillRepository {
         String cillClassTypeByTypeId = db.billClassTypeDao().getCillClassTypeByTypeId(billTypeId);
         return cillClassTypeByTypeId == null ? 0 : cillClassTypeByTypeId.equals("支出") ? BillClassTypeEntity.TYPE_EXPENSE : BillClassTypeEntity.TYPE_INCOME;
     }
+
+    public String getCategoryNameById(int billTypeId) {
+        return  db.billClassTypeDao().getCategoryNameById(billTypeId);
+    }
 }

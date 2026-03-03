@@ -43,24 +43,14 @@ import me.luzh.mvvmhabit.base.BaseFragment;
  */
 
 public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,BillReportFragmentViewModel> {
-
-
     // 图表类型
     private static final int CHART_TYPE_LINE = 0;    // 折线图
     private static final int CHART_TYPE_PIE = 1;     // 饼图
 
     // 当前图表类型
     private int currentChartType = CHART_TYPE_LINE;
-    // 当前时间周期
-    private String currentPeriod = "month";
     // 当前账单类型
     private int currentBillType = TYPE_EXPENSE;
-
-    // 折线图数据
-    private List<Entry> incomeEntries = new ArrayList<>();
-    private List<Entry> expenseEntries = new ArrayList<>();
-    // 饼图数据
-    private List<PieEntry> pieEntries = new ArrayList<>();
 
     @Override
     public int initContentView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -76,42 +66,61 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
     @Override
     public void initData() {
         super.initData();
-        viewModel.getDate(true,viewModel.dateInt);
+        viewModel.initContext(getActivity());
+        viewModel.initData();
 
-//        // 基础设置
-//        binding.lineChart.getDescription().setEnabled(false);  // 隐藏右下角描述
-//        binding.lineChart.setTouchEnabled(true);              // 启用手势触摸
-//        binding.lineChart.setDragEnabled(true);               // 启用拖动
-//        binding.lineChart.setScaleEnabled(true);              // 启用缩放
-//        binding.lineChart.setPinchZoom(false);                // 双指缩放设置
-//        binding.lineChart.getAxisRight().setEnabled(false);   // 隐藏右侧Y轴
-//
-//
-//        binding.barChart.getDescription().setEnabled(false);   // 隐藏右下角描述
-//        binding.barChart.setTouchEnabled(true);               // 启用手势触摸
-//        binding.barChart.setDragEnabled(true);                // 启用拖动
-//        binding.barChart.setScaleEnabled(true);               // 启用缩放
-//        binding.barChart.setPinchZoom(false);                 // 禁用双指缩放
-//        binding.barChart.getAxisRight().setEnabled(false);    // 隐藏右侧Y轴
-//
-//
-//        // 基础设置
-//        binding.pieChart.getDescription().setEnabled(false);     // 隐藏右下角描述
-//        binding.pieChart.setTouchEnabled(true);                 // 启用手势触摸
-//        binding.pieChart.setDragDecelerationFrictionCoef(0.95f); // 设置摩擦系数
-//        binding.pieChart.setDrawHoleEnabled(true);              // 启用中心孔
-//        binding.pieChart.setHoleRadius(58f);                    // 设置孔半径
-//        binding.pieChart.setTransparentCircleRadius(61f);       // 设置透明圆半径
+        setupCharts();
+        setupTabLayout();
+        setupSpinners();
+        setupDataObservers();
+    }
 
-//
-//        viewModel.databaseClass(binding.lineChart);
-//
-//
-//
-////        viewModel.initLineChart(binding.lineChart);
-//        viewModel.initBarChart(binding.barChart);
-//        viewModel.initPieChart(binding.pieChart);
 
+    /**
+     * 设置数据观察者
+     */
+    private void setupDataObservers() {
+        // 观察折线图数据
+        viewModel.lineChartData.observe(this, lineData -> {
+            if (lineData != null) {
+                binding.lineChart.setData(lineData);
+                binding.lineChart.notifyDataSetChanged();
+                binding.lineChart.invalidate();
+            }
+        });
+
+        // 观察饼图数据
+        viewModel.pieChartData.observe(this, pieData -> {
+            if (pieData != null) {
+                binding.pieChart.setData(pieData);
+
+                // 根据选择的类型更新中心文字
+                int filterType = viewModel.billTypeFilter.get();
+                String centerText;
+                if (filterType == 0) {
+                    centerText = "全部收支";
+                } else if (filterType == TYPE_EXPENSE) {
+                    centerText = "支出分类";
+                } else {
+                    centerText = "收入分类";
+                }
+                updatePieChartCenterText(centerText);
+
+                binding.pieChart.notifyDataSetChanged();
+                binding.pieChart.invalidate();
+            }
+        });
+    }
+
+    /**
+     * 设置下拉刷新
+     */
+    private void setupSwipeRefresh() {
+        // 如果父布局有 SwipeRefreshLayout，可以在这里设置
+        // 或者使用 BindingCommand 绑定刷新按钮
+        binding.cardSummary.setOnClickListener(v -> {
+            refresh();
+        });
     }
 
     /**
@@ -153,7 +162,7 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
         xAxis.setValueFormatter(new ValueFormatter() {
             @Override
             public String getFormattedValue(float value) {
-                return formatXAxisValue(value);
+                return String.format("%d", (int) value);
             }
         });
 
@@ -196,9 +205,7 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
 
         // 启用手势
         pieChart.setTouchEnabled(true);
-//        pieChart.setDragEnabled(false);
-//        pieChart.setScaleEnabled(false);
-//        pieChart.setPinchZoom(false);
+        pieChart.setDragDecelerationFrictionCoef(0.95f);
         pieChart.setDrawHoleEnabled(true);
         pieChart.setHoleColor(Color.WHITE);
         pieChart.setHoleRadius(40f);
@@ -208,7 +215,7 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
 
         // 设置中心文字
         pieChart.setDrawCenterText(true);
-        pieChart.setCenterText("分类占比");
+        updatePieChartCenterText("分类占比");
         pieChart.setCenterTextSize(16f);
         pieChart.setCenterTextColor(Color.parseColor("#212121"));
 
@@ -225,12 +232,21 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
     }
 
     /**
-     * 设置TabLayout
+     * 更新饼图中心文字
+     */
+    private void updatePieChartCenterText(String text) {
+        binding.pieChart.setCenterText(text);
+        binding.pieChart.invalidate();
+    }
+
+
+    /**
+     * 设置 TabLayout
      */
     private void setupTabLayout() {
         TabLayout tabLayout = binding.tabLayout;
 
-        // 添加Tab
+        // 添加 Tab
         TabLayout.Tab lineChartTab = tabLayout.newTab();
         lineChartTab.setText("趋势图");
         tabLayout.addTab(lineChartTab);
@@ -239,7 +255,7 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
         pieChartTab.setText("分类占比");
         tabLayout.addTab(pieChartTab);
 
-        // 设置Tab选择监听
+        // 设置 Tab 选择监听
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
@@ -264,21 +280,28 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
     /**
      * 设置时间周期选择器
      */
+    /**
+     * 设置时间周期选择器
+     */
     private void setupSpinners() {
-        // 设置时间周期Spinner
-        String[] periods = getResources().getStringArray(R.array.chart_period_array);
+        // 设置时间周期 Spinner
+        String[] periods = {"最近 7 天", "最近 30 天", "最近 3 个月", "最近 1 年"};
         ArrayAdapter<String> periodAdapter = new ArrayAdapter<>(getContext(),
                 android.R.layout.simple_spinner_item, periods);
         periodAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.spinnerPeriod.setAdapter(periodAdapter);
-        binding.spinnerPeriod.setSelection(1); // 默认选择"月"
+        binding.spinnerPeriod.setSelection(0); // 默认选择"最近 7 天"
 
         binding.spinnerPeriod.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String[] periods = getResources().getStringArray(R.array.chart_period_array);
-                currentPeriod = getPeriodValue(periods[position]);
-                loadData();
+                int[] timeTypes = {
+                        BillReportFragmentViewModel.TIME_FILTER_LAST_7_DAYS,
+                        BillReportFragmentViewModel.TIME_FILTER_LAST_30_DAYS,
+                        BillReportFragmentViewModel.TIME_FILTER_LAST_3_MONTHS,
+                        BillReportFragmentViewModel.TIME_FILTER_LAST_1_YEAR
+                };
+                viewModel.setTimeFilterType(timeTypes[position]);
             }
 
             @Override
@@ -286,219 +309,50 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
             }
         });
 
-        // 设置账单类型Spinner
-        String[] billTypes = {"支出", "收入"};
+        // 设置账单类型 Spinner（支出/收入）
+        String[] billTypes = {"全部", "支出", "收入"};
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(getContext(),
                 android.R.layout.simple_spinner_item, billTypes);
         typeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.spinnerType.setAdapter(typeAdapter);
+        binding.spinnerType.setSelection(0); // 默认选择"全部"
 
         binding.spinnerType.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                currentBillType = position == 0 ? TYPE_EXPENSE : TYPE_INCOME;
-                loadData();
+                int billType;
+                String centerText;
+                switch (position) {
+                    case 0: // 全部
+                        billType = 0;
+                        centerText = "全部收支";
+                        currentBillType = 0;
+                        break;
+                    case 1: // 支出
+                        billType = TYPE_EXPENSE;
+                        currentBillType = TYPE_EXPENSE;
+                        centerText = "支出分类";
+                        break;
+                    case 2: // 收入
+                        billType = TYPE_INCOME;
+                        currentBillType = TYPE_INCOME;
+                        centerText = "收入分类";
+                        break;
+                    default:
+                        billType = 0;
+                        centerText = "分类占比";
+                        break;
+                }
+                viewModel.setBillTypeFilter(billType);
+                // 更新饼图中心文字
+                updatePieChartCenterText(centerText);
             }
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
             }
         });
-    }
 
-    /**
-     * 加载数据
-     */
-    private void loadData() {
-//        // 设置筛选条件
-//        viewModel.setFilterType(currentBillType);
-//        viewModel.setFilterPeriod(currentPeriod);
-
-        // 加载统计数据
-        if (currentChartType == CHART_TYPE_LINE) {
-            loadLineChartData();
-        } else {
-            loadPieChartData();
-        }
-
-        // 更新统计信息
-        updateStatistics();
-    }
-
-    /**
-     * 加载折线图数据
-     */
-    private void loadLineChartData() {
-//        long startTime = viewModel.getFilterStartTime();
-//        long endTime = viewModel.getFilterEndTime();
-//
-//        if ("month".equals(currentPeriod)) {
-//            // 月度数据：按天显示
-//            viewModel.getDailyStatistics().observe(getViewLifecycleOwner(), dailyStats -> {
-//                incomeEntries.clear();
-//                expenseEntries.clear();
-//
-//                for (int i = 0; i < dailyStats.size(); i++) {
-//                    BillDao.DateAmount stat = dailyStats.get(i);
-//                    float day = DateUtils.getDay(stat.date);
-//                    incomeEntries.add(new Entry(day, (float) stat.income));
-//                    expenseEntries.add(new Entry(day, (float) stat.expense));
-//                }
-//
-//                updateLineChart();
-//            });
-//        } else if ("year".equals(currentPeriod)) {
-//            // 年度数据：按月显示
-//            viewModel.getMonthlyStatistics().observe(getViewLifecycleOwner(), monthlyStats -> {
-//                incomeEntries.clear();
-//                expenseEntries.clear();
-//
-//                for (int i = 0; i < monthlyStats.size(); i++) {
-//                    BillDao.MonthAmount stat = monthlyStats.get(i);
-//                    float month = Float.parseFloat(stat.month.split("-")[1]);
-//                    incomeEntries.add(new Entry(month, (float) stat.income));
-//                    expenseEntries.add(new Entry(month, (float) stat.expense));
-//                }
-//
-//                updateLineChart();
-//            });
-//        }
-    }
-
-    /**
-     * 加载饼图数据
-     */
-    private void loadPieChartData() {
-//        long startTime = viewModel.getFilterStartTime();
-//        long endTime = viewModel.getFilterEndTime();
-//
-//        viewModel.getCategoryStatistics().observe(getViewLifecycleOwner(), categoryStats -> {
-//            pieEntries.clear();
-//
-//            float totalAmount = 0f;
-//            for (BillDao.CategoryAmount stat : categoryStats) {
-//                totalAmount += stat.amount;
-//            }
-//
-//            for (BillDao.CategoryAmount stat : categoryStats) {
-//                Category category = viewModel.getCategory(stat.categoryId);
-//                if (category != null) {
-//                    pieEntries.add(new PieEntry((float) stat.amount, category.getName()));
-//                }
-//            }
-//
-//            updatePieChart();
-//
-//            // 更新中心文字
-//            if (totalAmount > 0) {
-//                binding.pieChart.setCenterText(
-//                        String.format("总%s\n%.2f",
-//                                TYPE_INCOME == currentBillType ? "收入" : "支出",
-//                                totalAmount)
-//                );
-//            } else {
-//                binding.pieChart.setCenterText("无数据");
-//            }
-//        });
-    }
-
-    /**
-     * 更新折线图
-     */
-    private void updateLineChart() {
-        LineChart lineChart = binding.lineChart;
-
-        // 设置收入数据集
-        LineDataSet incomeDataSet = new LineDataSet(incomeEntries, "收入");
-        incomeDataSet.setColor(Color.parseColor("#4CAF50"));
-        incomeDataSet.setCircleColor(Color.parseColor("#4CAF50"));
-        incomeDataSet.setLineWidth(2f);
-        incomeDataSet.setCircleRadius(4f);
-        incomeDataSet.setDrawValues(true);
-        incomeDataSet.setValueTextSize(10f);
-        incomeDataSet.setValueFormatter(new ValueFormatter() {
-            private DecimalFormat df = new DecimalFormat("#.##");
-            @Override
-            public String getFormattedValue(float value) {
-                return df.format(value);
-            }
-        });
-
-        // 设置支出数据集
-        LineDataSet expenseDataSet = new LineDataSet(expenseEntries, "支出");
-        expenseDataSet.setColor(Color.parseColor("#F44336"));
-        expenseDataSet.setCircleColor(Color.parseColor("#F44336"));
-        expenseDataSet.setLineWidth(2f);
-        expenseDataSet.setCircleRadius(4f);
-        expenseDataSet.setDrawValues(true);
-        expenseDataSet.setValueTextSize(10f);
-        expenseDataSet.setValueFormatter(new ValueFormatter() {
-            private DecimalFormat df = new DecimalFormat("#.##");
-            @Override
-            public String getFormattedValue(float value) {
-                return df.format(value);
-            }
-        });
-
-        // 添加数据集
-        List<ILineDataSet> dataSets = new ArrayList<>();
-        dataSets.add(incomeDataSet);
-        dataSets.add(expenseDataSet);
-
-        // 设置数据
-        LineData lineData = new LineData(dataSets);
-        lineChart.setData(lineData);
-
-        // 刷新图表
-        lineChart.notifyDataSetChanged();
-        lineChart.invalidate();
-    }
-
-    /**
-     * 更新饼图
-     */
-    private void updatePieChart() {
-        PieChart pieChart = binding.pieChart;
-
-        // 设置数据集
-        PieDataSet pieDataSet = new PieDataSet(pieEntries, "");
-        pieDataSet.setColors(getPieColors());
-        pieDataSet.setSliceSpace(2f);
-        pieDataSet.setSelectionShift(10f);
-        pieDataSet.setValueTextSize(12f);
-        pieDataSet.setValueFormatter(new ValueFormatter() {
-            private DecimalFormat df = new DecimalFormat("#.##");
-            @Override
-            public String getFormattedValue(float value) {
-                return df.format(value);
-            }
-        });
-
-        // 设置数据
-        PieData pieData = new PieData(pieDataSet);
-        pieChart.setData(pieData);
-
-        // 刷新图表
-        pieChart.notifyDataSetChanged();
-        pieChart.invalidate();
-    }
-
-    /**
-     * 获取饼图颜色
-     */
-    private List<Integer> getPieColors() {
-        List<Integer> colors = new ArrayList<>();
-        colors.add(Color.parseColor("#FF6B6B"));
-        colors.add(Color.parseColor("#4ECDC4"));
-        colors.add(Color.parseColor("#45B7D1"));
-        colors.add(Color.parseColor("#96CEB4"));
-        colors.add(Color.parseColor("#FFEEAD"));
-        colors.add(Color.parseColor("#D4A5A5"));
-        colors.add(Color.parseColor("#9B59B6"));
-        colors.add(Color.parseColor("#3498DB"));
-        colors.add(Color.parseColor("#E74C3C"));
-        colors.add(Color.parseColor("#95A5A6"));
-        return colors;
     }
 
     /**
@@ -508,7 +362,6 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
         currentChartType = CHART_TYPE_LINE;
         binding.lineChart.setVisibility(View.VISIBLE);
         binding.pieChart.setVisibility(View.GONE);
-        loadLineChartData();
     }
 
     /**
@@ -518,59 +371,20 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
         currentChartType = CHART_TYPE_PIE;
         binding.lineChart.setVisibility(View.GONE);
         binding.pieChart.setVisibility(View.VISIBLE);
-        loadPieChartData();
-    }
-
-    /**
-     * 更新统计信息
-     */
-    private void updateStatistics() {
-//        viewModel.getTotalIncome().observe(getViewLifecycleOwner(), income -> {
-//            binding.tvTotalIncome.setText(String.format("¥%.2f", income));
-//        });
-//
-//        viewModel.getTotalExpense().observe(getViewLifecycleOwner(), expense -> {
-//            binding.tvTotalExpense.setText(String.format("¥%.2f", expense));
-//        });
-//
-//        viewModel.getBalance().observe(getViewLifecycleOwner(), balance -> {
-//            binding.tvBalance.setText(String.format("¥%.2f", balance));
-//        });
-    }
-
-    /**
-     * 格式化X轴值
-     */
-    private String formatXAxisValue(float value) {
-        if ("month".equals(currentPeriod)) {
-            return String.format("%d日", (int) value);
-        } else if ("year".equals(currentPeriod)) {
-            return String.format("%d月", (int) value);
-        }
-        return String.valueOf((int) value);
-    }
-
-    /**
-     * 获取周期值
-     */
-    private String getPeriodValue(String periodName) {
-        switch (periodName) {
-            case "周":
-                return "week";
-            case "月":
-                return "month";
-            case "年":
-                return "year";
-            default:
-                return "month";
-        }
     }
 
     /**
      * 刷新数据
      */
     public void refresh() {
-        loadData();
+        viewModel.loadStatisticsData();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // 页面恢复时刷新数据
+        refresh();
     }
 
     @Override

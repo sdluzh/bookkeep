@@ -1,5 +1,8 @@
 package com.luzh.bookkeep.ui.main.fragment;
 
+import static com.luzh.bookkeep.entity.BillClassTypeEntity.TYPE_EXPENSE;
+import static com.luzh.bookkeep.entity.BillClassTypeEntity.TYPE_INCOME;
+
 import android.app.Application;
 import android.content.Context;
 import android.graphics.Color;
@@ -28,10 +31,13 @@ import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet;
 import com.github.mikephil.charting.utils.ColorTemplate;
 import com.luzh.bookkeep.data.DemoRepository;
+import com.luzh.bookkeep.data.db.BillRepository;
+import com.luzh.bookkeep.entity.BillListEntity;
 import com.luzh.bookkeep.utils.DateUtils;
 
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -53,38 +59,22 @@ import me.luzh.mvvmhabit.bus.event.SingleLiveEvent;
 
 public class BillReportFragmentViewModel extends BaseViewModel<DemoRepository> {
 
+    public Context mContext;
+    private BillRepository billRepository;
 
-    // 图表数据LiveData
-    public SingleLiveEvent<LineData> lineChartData = new SingleLiveEvent<>();
-    public SingleLiveEvent<PieData> pieChartData = new SingleLiveEvent<>();
+    private DecimalFormat decimalFormat = new DecimalFormat("0.00");
 
     // 统计数据
     public ObservableField<String> totalIncome = new ObservableField<>("¥0.00");
     public ObservableField<String> totalExpense = new ObservableField<>("¥0.00");
     public ObservableField<String> balance = new ObservableField<>("¥0.00");
-    public ObservableField<Integer> billCount = new ObservableField<>(0);
 
-    // 操作状态
-    public SingleLiveEvent<Integer> operationState = new SingleLiveEvent<>();
-    public SingleLiveEvent<String> errorMessage = new SingleLiveEvent<>();
+    // 图表数据
+    public SingleLiveEvent<LineData> lineChartData = new SingleLiveEvent<>();
+    public SingleLiveEvent<PieData> pieChartData = new SingleLiveEvent<>();
 
     // 是否正在加载
     public ObservableField<Boolean> isLoading = new ObservableField<>(false);
-
-    // 时间筛选类型
-    public ObservableField<Integer> timeFilterType = new ObservableField<>(1); // 1-最近7天, 2-最近30天, 3-最近3个月, 4-最近1年
-
-    // 分类筛选
-    public ObservableField<String> categoryFilter = new ObservableField<>("全部");
-
-    // 时间筛选名称
-    public ObservableField<String> timeFilterName = new ObservableField<>("最近7天");
-
-    // 分类筛选名称
-    public ObservableField<String> categoryFilterName = new ObservableField<>("全部");
-
-    // 图表为空
-    public ObservableField<Boolean> isChartEmpty = new ObservableField<>(false);
 
     // 时间筛选类型常量
     public static final int TIME_FILTER_LAST_7_DAYS = 1;
@@ -92,102 +82,11 @@ public class BillReportFragmentViewModel extends BaseViewModel<DemoRepository> {
     public static final int TIME_FILTER_LAST_3_MONTHS = 3;
     public static final int TIME_FILTER_LAST_1_YEAR = 4;
 
-    // 分类常量
-    public static final String CATEGORY_ALL = "全部";
-    public static final String CATEGORY_FOOD = "餐饮";
-    public static final String CATEGORY_TRANSPORT = "交通";
-    public static final String CATEGORY_SHOPPING = "购物";
-    public static final String CATEGORY_ENTERTAINMENT = "娱乐";
-    public static final String CATEGORY_MEDICAL = "医疗";
-    public static final String CATEGORY_EDUCATION = "教育";
-    public static final String CATEGORY_HOUSING = "住房";
-    public static final String CATEGORY_COMMUNICATION = "通讯";
-    public static final String CATEGORY_OTHER = "其他";
+    // 当前时间筛选类型
+    public ObservableField<Integer> timeFilterType = new ObservableField<>(TIME_FILTER_LAST_7_DAYS);
 
-    // 分类颜色
-    private static final int[] CATEGORY_COLORS = {
-            0xFFFF6B6B, // 餐饮
-            0xFF4ECDC4, // 交通
-            0xFF45B7D1, // 购物
-            0xFF96CEB4, // 娱乐
-            0xFFFFEAA7, // 医疗
-            0xFFDDA0DD, // 教育
-            0xFFFF8C00, // 住房
-            0xFF20B2AA, // 通讯
-            0xFFD3D3D3  // 其他
-    };
-
-    /**
-     * 账类名称数组
-     */
-    private static final String[] CATEGORY_NAMES = {
-            CATEGORY_ALL,
-            CATEGORY_FOOD,
-            CATEGORY_TRANSPORT,
-            CATEGORY_SHOPPING,
-            CATEGORY_ENTERTAINMENT,
-            CATEGORY_MEDICAL,
-            CATEGORY_EDUCATION,
-            CATEGORY_HOUSING,
-            CATEGORY_COMMUNICATION,
-            CATEGORY_OTHER
-    };
-
-    /**
-     * 财类名称到常量的映射
-     */
-    private static final Map<String, String> CATEGORY_TO_CONSTANT = new HashMap<>();
-
-    static {
-        CATEGORY_TO_CONSTANT.put(CATEGORY_ALL, CATEGORY_ALL);
-        CATEGORY_TO_CONSTANT.put(CATEGORY_FOOD, "CATEGORY_FOOD");
-        CATEGORY_TO_CONSTANT.put(CATEGORY_TRANSPORT, "CATEGORY_TRANSPORT");
-        CATEGORY_TO_CONSTANT.put(CATEGORY_SHOPPING, "CATEGORY_SHOPPING");
-        CATEGORY_TO_CONSTANT.put(CATEGORY_ENTERTAINMENT, "CATEGORY_ENTERTAINMENT");
-        CATEGORY_TO_CONSTANT.put(CATEGORY_MEDICAL, "CATEGORY_MEDICAL");
-        CATEGORY_TO_CONSTANT.put(CATEGORY_EDUCATION, "CATEGORY_EDUCATION");
-        CATEGORY_TO_CONSTANT.put(CATEGORY_HOUSING, "CATEGORY_HOUSING");
-        CATEGORY_TO_CONSTANT.put(CATEGORY_COMMUNICATION, "CATEGORY_COMMUNICATION");
-        CATEGORY_TO_CONSTANT.put(CATEGORY_OTHER, "CATEGORY_OTHER");
-    }
-
-    /**
-     * 财类常量到名称的映射
-     */
-    private static final Map<String, String> CONSTANT_TO_CATEGORY = new HashMap<>();
-
-    static {
-        CONSTANT_TO_CATEGORY.put(CATEGORY_ALL, CATEGORY_ALL);
-        CONSTANT_TO_CATEGORY.put("CATEGORY_FOOD", CATEGORY_FOOD);
-        CONSTANT_TO_CATEGORY.put("CATEGORY_TRANSPORT", CATEGORY_TRANSPORT);
-        CONSTANT_TO_CATEGORY.put("CATEGORY_SHOPPING", CATEGORY_SHOPPING);
-        CONSTANT_TO_CATEGORY.put("CATEGORY_ENTERTAINMENT", CATEGORY_ENTERTAINMENT);
-        CONSTANT_TO_CATEGORY.put("CATEGORY_MEDICAL", CATEGORY_MEDICAL);
-        CONSTANT_TO_CATEGORY.put("CATEGORY_EDUCATION", CATEGORY_EDUCATION);
-        CONSTANT_TO_CATEGORY.put("CATEGORY_HOUSING", CATEGORY_HOUSING);
-        CONSTANT_TO_CATEGORY.put("CATEGORY_COMMUNICATION", CATEGORY_COMMUNICATION);
-        CONSTANT_TO_CATEGORY.put("CATEGORY_OTHER", CATEGORY_OTHER);
-    }
-
-
-
-
-
-
-    public ObservableField<String> billListDate =  new ObservableField<>("");//日期
-    public ObservableField<String> billListExpense =  new ObservableField<>("0");//本月支出
-    public ObservableField<String> billListIncome =  new ObservableField<>("0");//本月收入
-    public ObservableField<String> billListBalance =  new ObservableField<>("0");//账户余额
-
-    public Context mContext;
-
-//    List<BillListEntity> billList = new ArrayList<>();
-
-    public int dateInt = 0;
-    public int monthInt = 1;
-    public int yearInt = 1;
-
-
+    // 账单类型筛选（支出/收入）
+    public ObservableField<Integer> billTypeFilter = new ObservableField<>(TYPE_EXPENSE);
 
 
     public void initContext(Context context) {
@@ -197,53 +96,407 @@ public class BillReportFragmentViewModel extends BaseViewModel<DemoRepository> {
 
     public BillReportFragmentViewModel(@NonNull Application application) {
         super(application);
+        billRepository = new BillRepository(application);
     }
     public BillReportFragmentViewModel(@NonNull Application application, DemoRepository model) {
         super(application, model);
-
+        billRepository = new BillRepository(application);
     }
 
-    public BindingCommand billListLeftCommand = new BindingCommand(new BindingAction() {
-        @Override
-        public void call() {
-
-        }
-    });
-    public BindingCommand billListRightCommand = new BindingCommand(new BindingAction() {
-        @Override
-        public void call() {
-
-        }
-    });
-    public BindingCommand billListDateCommand = new BindingCommand(new BindingAction() {
-        @Override
-        public void call() {
-
-        }
-    });
-
-
-
-    public String getDate(boolean isNext,int num){
-        System.out.println("num:"+num);
-        Date beginDayOfMonthNum = DateUtils.getBeginDayOfMonthNum(num);
-        String dateString = DateUtils.formatDateString(beginDayOfMonthNum);
-        String dateyyyy = DateUtils.formatDateyyyy(dateString);
-        String dateMM = DateUtils.formatDateMM(dateString);
-        String dateyyyymm = DateUtils.formatDateyyyymm2(dateString);
-        billListDate.set(dateyyyymm);
-        if(isNext) {
-            yearInt = Integer.parseInt(dateyyyy);
-            monthInt = Integer.parseInt(dateMM);
-        }
-        System.out.println("dateyyyymm:"+dateyyyymm);
-        System.out.println("yearInt:"+yearInt);
-        System.out.println("monthInt:"+monthInt);
-
-
-        return dateyyyymm;
+    /**
+     * 初始化数据
+     */
+    public void initData() {
+        loadStatisticsData();
     }
 
+    /**
+     * 加载统计数据
+     */
+    public void loadStatisticsData() {
+        isLoading.set(true);
+
+        try {
+            List<BillListEntity> allBills = billRepository.getBills();
+            List<BillListEntity> filteredBills = filterBillsByTime(allBills);
+
+            Log.d("BillReport", "所有账单: " + allBills.size());
+            Log.d("BillReport", "筛选后的账单: " + filteredBills.size());
+
+            calculateTotalStatistics(filteredBills);
+            generateLineChartData(filteredBills);
+            generatePieChartData(filteredBills);
+
+            isLoading.set(false);
+        } catch (Exception e) {
+            e.printStackTrace();
+            isLoading.set(false);
+            Log.e("BillReport", "加载数据失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 根据时间筛选账单
+     */
+    /**
+     * 根据时间筛选账单
+     */
+    private List<BillListEntity> filterBillsByTime(List<BillListEntity> bills) {
+        List<BillListEntity> filtered = new ArrayList<>();
+        Date now = new Date();
+        Calendar calendar = Calendar.getInstance();
+
+        Date startDate = null;
+
+        switch (timeFilterType.get()) {
+            case TIME_FILTER_LAST_7_DAYS:
+                calendar.setTime(now);
+                calendar.add(Calendar.DAY_OF_YEAR, -7);
+                startDate = calendar.getTime();
+                break;
+            case TIME_FILTER_LAST_30_DAYS:
+                calendar.setTime(now);
+                calendar.add(Calendar.DAY_OF_YEAR, -30);
+                startDate = calendar.getTime();
+                break;
+            case TIME_FILTER_LAST_3_MONTHS:
+                calendar.setTime(now);
+                calendar.add(Calendar.MONTH, -3);
+                startDate = calendar.getTime();
+                break;
+            case TIME_FILTER_LAST_1_YEAR:
+                calendar.setTime(now);
+                calendar.add(Calendar.YEAR, -1);
+                startDate = calendar.getTime();
+                break;
+        }
+
+        Log.d("BillReport", "筛选起始时间：" + startDate + ", 账单类型：" + billTypeFilter.get());
+
+        for (BillListEntity bill : bills) {
+            Log.d("BillReport", "处理账单时间：" + bill.billTime + ", 类型：" + bill.billTypeId);
+            if (bill.billTime != null) {
+                Date billDate = parseBillTime(bill.billTime);
+                if (billDate != null) {
+                    // 同时检查时间和类型
+                    boolean timeMatch = !billDate.before(startDate);
+                    boolean typeMatch = (billTypeFilter.get() == 0) ||
+                            (getBillCategoryById(bill.billTypeId) == billTypeFilter.get());
+
+                    if (timeMatch && typeMatch) {
+                        filtered.add(bill);
+                        Log.d("BillReport", "✓ 匹配账单：" + bill.billTime);
+                    }
+                }
+            }
+        }
+
+        return filtered;
+    }
+
+    /**
+     * 解析账单时间，支持多种格式
+     */
+    private Date parseBillTime(String timeStr) {
+        if (timeStr == null || timeStr.isEmpty()) {
+            return null;
+        }
+
+        // 尝试不同的时间格式
+        String[] formats = {
+                "yyyy-MM-dd HH:mm:ss",
+                "yyyy-MM-dd HH:mm",
+                "yyyy-MM-dd"
+        };
+
+        for (String formatStr : formats) {
+            try {
+                SimpleDateFormat format = new SimpleDateFormat(formatStr);
+                Date date = format.parse(timeStr);
+                Log.d("BillReport", "成功解析时间: " + timeStr + " -> " + date + " (格式：" + formatStr + ")");
+                return date;
+            } catch (Exception e) {
+                // 继续尝试下一个格式
+            }
+        }
+
+        Log.w("BillReport", "无法解析时间格式: " + timeStr);
+        return null;
+    }
+
+    /**
+     * 计算总统计数据
+     */
+    private void calculateTotalStatistics(List<BillListEntity> bills) {
+        double income = 0.0;
+        double expense = 0.0;
+
+        for (BillListEntity bill : bills) {
+            if (getBillCategoryById(bill.billTypeId) == 2) { // 收入
+                income += bill.billMoney;
+            } else if (getBillCategoryById(bill.billTypeId) == 1) { // 支出
+                expense += bill.billMoney;
+            }
+        }
+
+        totalIncome.set("¥" + decimalFormat.format(income));
+        totalExpense.set("¥" + decimalFormat.format(expense));
+        balance.set("¥" + decimalFormat.format(income - expense));
+    }
+
+    /**
+     * 生成折线图数据
+     */
+    private void generateLineChartData(List<BillListEntity> bills) {
+        Map<String, Double> dailyIncome = new HashMap<>();
+        Map<String, Double> dailyExpense = new HashMap<>();
+
+        SimpleDateFormat sdf = new SimpleDateFormat("MM-dd");
+
+
+        // 按日期分组统计
+        for (BillListEntity bill : bills) {
+            if (bill.billTime != null) {
+                Date billDate = parseBillTime(bill.billTime);
+                if (billDate != null) {
+                    String dateKey = sdf.format(billDate);
+
+                    if (getBillCategoryById(bill.billTypeId) == 2) { // 收入
+                        dailyIncome.merge(dateKey, bill.billMoney, Double::sum);
+                    } else if (getBillCategoryById(bill.billTypeId) == 1) { // 支出
+                        dailyExpense.merge(dateKey, bill.billMoney, Double::sum);
+                    }
+                }
+            }
+        }
+
+        // 转换为图表数据点
+        List<Entry> incomeEntries = new ArrayList<>();
+        List<Entry> expenseEntries = new ArrayList<>();
+
+        int index = 0;
+        for (Map.Entry<String, Double> entry : dailyIncome.entrySet()) {
+            incomeEntries.add(new Entry(index, entry.getValue().floatValue()));
+            index++;
+        }
+
+        index = 0;
+        for (Map.Entry<String, Double> entry : dailyExpense.entrySet()) {
+            expenseEntries.add(new Entry(index, entry.getValue().floatValue()));
+            index++;
+        }
+
+        // 创建数据集
+        LineDataSet incomeDataSet = new LineDataSet(incomeEntries, "收入");
+        incomeDataSet.setColor(Color.parseColor("#4CAF50"));
+        incomeDataSet.setCircleColor(Color.parseColor("#4CAF50"));
+        incomeDataSet.setLineWidth(2f);
+        incomeDataSet.setCircleRadius(4f);
+        incomeDataSet.setDrawValues(true);
+        incomeDataSet.setValueTextSize(10f);
+
+        LineDataSet expenseDataSet = new LineDataSet(expenseEntries, "支出");
+        expenseDataSet.setColor(Color.parseColor("#F44336"));
+        expenseDataSet.setCircleColor(Color.parseColor("#F44336"));
+        expenseDataSet.setLineWidth(2f);
+        expenseDataSet.setCircleRadius(4f);
+        expenseDataSet.setDrawValues(true);
+        expenseDataSet.setValueTextSize(10f);
+
+        List<ILineDataSet> dataSets = new ArrayList<>();
+        dataSets.add(incomeDataSet);
+        dataSets.add(expenseDataSet);
+
+        LineData lineData = new LineData(dataSets);
+        lineChartData.setValue(lineData);
+    }
+
+    /**
+     * 生成饼图数据
+     */
+    private void generatePieChartData(List<BillListEntity> bills) {
+        Map<String, Double> categoryAmount = new HashMap<>();
+        int filterType = billTypeFilter.get();
+
+        Log.d("BillReport", "饼图筛选类型：" + filterType);
+
+        // 根据选择的类型统计（支出或收入）
+        for (BillListEntity bill : bills) {
+            int billType = getBillCategoryById(bill.billTypeId);
+
+            // 如果选择"全部"，统计所有类型；否则只统计选择的类型
+            if (filterType == 0 || billType == filterType) {
+                String category = getCategoryNameForPieChart(bill);
+                categoryAmount.merge(category, bill.billMoney, Double::sum);
+                Log.d("BillReport", "饼图添加数据 - 分类：" + category + ", 金额：" + bill.billMoney + ", 类型：" + billType);
+            }
+        }
+
+        // 转换为饼图数据
+        List<PieEntry> entries = new ArrayList<>();
+        for (Map.Entry<String, Double> entry : categoryAmount.entrySet()) {
+            entries.add(new PieEntry(entry.getValue().floatValue(), entry.getKey()));
+        }
+
+        if (entries.isEmpty()) {
+            entries.add(new PieEntry(1f, "暂无数据"));
+        }
+
+        PieDataSet dataSet = new PieDataSet(entries, "");
+        dataSet.setColors(getPieChartColors(bills));
+        dataSet.setValueTextSize(12f);
+        dataSet.setValueFormatter(new com.github.mikephil.charting.formatter.ValueFormatter() {
+            @Override
+            public String getFormattedValue(float value) {
+                return decimalFormat.format(value);
+            }
+        });
+
+        PieData pieData = new PieData(dataSet);
+        pieChartData.setValue(pieData);
+    }
+
+    /**
+     * 获取饼图的分类名称（用于区分不同分类）
+     */
+    private String getCategoryNameForPieChart(BillListEntity bill) {
+        int billType = getBillCategoryById(bill.billTypeId);
+        String typePrefix = (billType == TYPE_EXPENSE) ? "支出" : "收入";
+
+        // 这里应该根据实际的分类 ID 来获取具体的分类名称
+        // 暂时使用默认逻辑，你可以根据实际情况修改
+        String categoryDetail = getCategoryDetailName(bill);
+
+        return typePrefix + "-" + categoryDetail;
+    }
+
+    /**
+     * 获取具体的分类名称（需要根据实际业务逻辑修改）
+     */
+    private String getCategoryDetailName(BillListEntity bill) {
+        // 根据实际的分类 ID 获取分类名称
+        // 这里需要你根据数据库中的分类表来查询
+        try {
+            // 假设你有获取分类名称的方法
+            String categoryName = billRepository.getCategoryNameById(bill.billTypeId);
+            if (categoryName != null && !categoryName.isEmpty()) {
+                return categoryName;
+            }
+        } catch (Exception e) {
+            Log.e("BillReport", "获取分类名称失败", e);
+        }
+
+        // 默认返回
+        return "分类" + (bill.billTypeId % 10);
+    }
+
+
+
+    /**
+     * 获取饼图颜色列表（根据数据类型）
+     */
+    private List<Integer> getPieChartColors(List<BillListEntity> bills) {
+        List<Integer> colors = new ArrayList<>();
+        int filterType = billTypeFilter.get();
+
+        if (filterType == 0) {
+            // 全部：使用对比明显的颜色区分支出和收入
+            // 支出分类颜色（红色、橙色、紫色系）
+            colors.add(Color.parseColor("#F44336")); // 鲜红色
+            colors.add(Color.parseColor("#E91E63")); // 粉红色
+            colors.add(Color.parseColor("#9C27B0")); // 紫色
+            colors.add(Color.parseColor("#673AB7")); // 深紫色
+            colors.add(Color.parseColor("#FF5722")); // 深橙色
+            // 收入分类颜色（绿色、蓝色、青色系）
+            colors.add(Color.parseColor("#4CAF50")); // 鲜绿色
+            colors.add(Color.parseColor("#00BCD4")); // 青色
+            colors.add(Color.parseColor("#03A9F4")); // 天蓝色
+            colors.add(Color.parseColor("#2196F3")); // 蓝色
+            colors.add(Color.parseColor("#3F51B5")); // 靛蓝色
+        } else if (filterType == TYPE_EXPENSE) {
+            // 只统计支出 - 使用丰富的暖色调
+            colors.add(Color.parseColor("#F44336")); // 鲜红色
+            colors.add(Color.parseColor("#E91E63")); // 粉红色
+            colors.add(Color.parseColor("#9C27B0")); // 紫色
+            colors.add(Color.parseColor("#673AB7")); // 深紫色
+            colors.add(Color.parseColor("#FF5722")); // 深橙色
+            colors.add(Color.parseColor("#FF9800")); // 橙色
+            colors.add(Color.parseColor("#FFC107")); // 琥珀色
+            colors.add(Color.parseColor("#FFEB3B")); // 黄色
+            colors.add(Color.parseColor("#CDDC39")); // 黄绿色
+            colors.add(Color.parseColor("#8BC34A")); // 浅绿色
+        } else if (filterType == TYPE_INCOME) {
+            // 只统计收入 - 使用丰富的冷色调
+            colors.add(Color.parseColor("#4CAF50")); // 鲜绿色
+            colors.add(Color.parseColor("#8BC34A")); // 浅绿色
+            colors.add(Color.parseColor("#CDDC39")); // 黄绿色
+            colors.add(Color.parseColor("#00BCD4")); // 青色
+            colors.add(Color.parseColor("#03A9F4")); // 天蓝色
+            colors.add(Color.parseColor("#2196F3")); // 蓝色
+            colors.add(Color.parseColor("#3F51B5")); // 靛蓝色
+            colors.add(Color.parseColor("#673AB7")); // 深紫色
+            colors.add(Color.parseColor("#9C27B0")); // 紫色
+            colors.add(Color.parseColor("#E91E63")); // 粉红色
+        }
+
+        return colors;
+    }
+
+
+    /**
+     * 获取分类名称
+     */
+    private String getCategoryName(BillListEntity bill) {
+        // 这里可以根据实际的分类 ID 来获取具体分类名称
+        // 暂时使用默认分类
+        return "支出分类";
+    }
+
+
+    private int getBillCategoryById(int billTypeId) {
+        return billRepository.getCillClassTypeByTypeId(billTypeId);
+    }
+
+    /**
+     * 获取分类颜色列表
+     */
+    private List<Integer> getCategoryColors() {
+        List<Integer> colors = new ArrayList<>();
+        colors.add(Color.parseColor("#FF6B6B"));
+        colors.add(Color.parseColor("#4ECDC4"));
+        colors.add(Color.parseColor("#45B7D1"));
+        colors.add(Color.parseColor("#96CEB4"));
+        colors.add(Color.parseColor("#FFEAA7"));
+        colors.add(Color.parseColor("#DDA0DD"));
+        colors.add(Color.parseColor("#FF8C00"));
+        colors.add(Color.parseColor("#20B2AA"));
+        colors.add(Color.parseColor("#D3D3D3"));
+        return colors;
+    }
+
+    /**
+     * 设置时间筛选类型
+     */
+    public void setTimeFilterType(int type) {
+        this.timeFilterType.set(type);
+        loadStatisticsData();
+    }
+
+    /**
+     * 设置账单类型筛选
+     */
+    public void setBillTypeFilter(int type) {
+        this.billTypeFilter.set(type);
+        loadStatisticsData();
+    }
+
+    // 命令绑定
+    public BindingCommand refreshCommand = new BindingCommand(new BindingAction() {
+        @Override
+        public void call() {
+            loadStatisticsData();
+        }
+    });
 
 
 
