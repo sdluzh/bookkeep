@@ -37,7 +37,6 @@ public class DatabaseInitializer {
 
         // 插入账单分类数据
         List<BillClassTypeEntity> billClasses = new ArrayList<>();
-        https://pics.jjsos.cn/Fu_app_icon_class_zhongjiang.png
 
         // 餐饮类支出
 
@@ -49,8 +48,8 @@ public class DatabaseInitializer {
         billClasses.add(new BillClassTypeEntity(6, 0, "零食", "Fu_app_icon_class_lingshi.png", "餐饮", "", "支出" , 6,"","","0",datetime,datetime));
         billClasses.add(new BillClassTypeEntity(7, 0, "买菜", "Fu_app_icon_class_maicai.png", "餐饮", "", "支出" , 7,"","","0",datetime,datetime));
         billClasses.add(new BillClassTypeEntity(8, 0, "柴米油盐", "Fu_app_icon_class_caimiyouyan.png", "餐饮", "", "支出" , 8,"","","0",datetime,datetime));
-        billClasses.add(new BillClassTypeEntity(9, 0, "酒水", "Fu_app_icon_class_jiushui.png", "餐饮", "", "支出" , 9,"","","0",datetime,datetime));
-        billClasses.add(new BillClassTypeEntity(10, 0, "饮料", "Fu_app_icon_class_yinliao.png","餐饮", "", "支出" , 10,"","","0",datetime,datetime));
+        billClasses.add(new BillClassTypeEntity(9, 0, "酒水饮料", "Fu_app_icon_class_jiushui.png", "餐饮", "", "支出" , 9,"","","0",datetime,datetime));
+//        billClasses.add(new BillClassTypeEntity(10, 0, "饮料", "Fu_app_icon_class_yinliao.png","餐饮", "", "支出" , 10,"","","0",datetime,datetime));
 
         billClasses.add(new BillClassTypeEntity(11, 0, "房租", "Fu_app_icon_class_fangzu.png", "居家", "","支出", 1, "","","0",datetime,datetime));
         billClasses.add(new BillClassTypeEntity(12, 0, "物业费", "Fu_app_icon_class_wuye.png", "居家", "","支出", 2, "","","0",datetime,datetime));

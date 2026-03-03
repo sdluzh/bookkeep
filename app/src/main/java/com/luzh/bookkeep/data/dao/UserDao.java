@@ -30,5 +30,8 @@ public interface UserDao {
 
     @Query("SELECT * FROM user WHERE is_set_out = 0")
     UserEntity getUserOnLine();
+
+    @Query("SELECT * FROM user WHERE token = :token")
+    UserEntity getUserByToken(String token);
 }
 

@@ -37,4 +37,11 @@ public class MiFragment extends BaseFragment<FragmentMiBinding, MiFragmentViewMo
         return ViewModelProviders.of(this, factory).get(MiFragmentViewModel.class);
 //        return super.initViewModel();
     }
+
+    @Override
+    public void initData() {
+        super.initData();
+        viewModel.loadUserInfo();
+        viewModel.loadCacheSize();
+    }
 }

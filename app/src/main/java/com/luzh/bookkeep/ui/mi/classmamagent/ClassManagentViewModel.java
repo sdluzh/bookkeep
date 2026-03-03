@@ -10,6 +10,7 @@ import com.luzh.bookkeep.BR;
 import com.luzh.bookkeep.R;
 import com.luzh.bookkeep.data.db.BillRepository;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
+import com.luzh.bookkeep.ui.mi.classmamagent.edit.CategoryEditActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +66,7 @@ public class ClassManagentViewModel extends BaseViewModel {
     public BindingCommand addClassOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
+            startActivity(CategoryEditActivity.class);
         }
     });
     /**
@@ -85,7 +87,7 @@ public class ClassManagentViewModel extends BaseViewModel {
         if (mType == BillClassTypeEntity.TYPE_EXPENSE || mType == BillClassTypeEntity.TYPE_INCOME) {
             billClassTypeEntities = billRepository.loadAllCategory(mType);
             for (int i = 0; i < billClassTypeEntities.size(); i++) {
-                ClassManagentItemViewModel itemViewModel = new ClassManagentItemViewModel(this, billClassTypeEntities.get(i));
+                ClassManagentItemViewModel itemViewModel = new ClassManagentItemViewModel(this,i+1, billClassTypeEntities.get(i));
                 observableList.add(itemViewModel);
             }
         }

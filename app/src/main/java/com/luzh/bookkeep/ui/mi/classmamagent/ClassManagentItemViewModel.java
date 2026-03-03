@@ -15,15 +15,16 @@ public class ClassManagentItemViewModel extends ItemViewModel<ClassManagentViewM
     public ObservableField<BillClassTypeEntity> mBillClassTypeEntity = new ObservableField<>();
     public ObservableField<String> name = new ObservableField<>();
     public ObservableField<String> icon = new ObservableField<>();
-
+    public ObservableField<String> id = new ObservableField<>("");
     public ClassManagentItemViewModel(@NonNull ClassManagentViewModel viewModel) {
         super(viewModel);
     }
 
-    public ClassManagentItemViewModel(@NonNull ClassManagentViewModel viewModel, BillClassTypeEntity billClassTypeEntity) {
+    public ClassManagentItemViewModel(@NonNull ClassManagentViewModel viewModel,int id, BillClassTypeEntity billClassTypeEntity) {
         super(viewModel);
         this.mBillClassTypeEntity.set(billClassTypeEntity);
         this.name.set(billClassTypeEntity.billName);
+        this.id.set(id+"");
         this.icon.set("http://pics.jjsos.cn/" + billClassTypeEntity.billIcon);
     }
 

@@ -43,7 +43,6 @@ public class AccountEditViewModel extends BaseViewModel<DemoRepository> {
     private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
 
-
     public UIChangeObservable uc = new UIChangeObservable();
 
 
@@ -59,7 +58,6 @@ public class AccountEditViewModel extends BaseViewModel<DemoRepository> {
     }
 
 
-
     public BindingCommand backOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
@@ -67,13 +65,14 @@ public class AccountEditViewModel extends BaseViewModel<DemoRepository> {
         }
     });
 
-    public void initContext(Context mContext){
+    public void initContext(Context mContext) {
         this.mContext = mContext;
     }
 
 
     /**
      * 初始化编辑模式
+     *
      * @param account 要编辑的账户实体
      */
     public void initEditModel(AccountEntity account) {
@@ -127,10 +126,7 @@ public class AccountEditViewModel extends BaseViewModel<DemoRepository> {
                 billRepository.deleteAccount(existingAccount);
                 ToastUtils.showShort("删除成功");
 
-                // 关闭页面
-                Intent resultIntent = new Intent();
-                resultIntent.putExtra("refresh", true);
-                getApplication().startActivity(resultIntent);
+                finish();
             }
         }
     });
@@ -213,9 +209,8 @@ public class AccountEditViewModel extends BaseViewModel<DemoRepository> {
      */
     private String getCurrentUserId() {
         // TODO: 从登录信息中获取用户 ID
-        return "1"; // 临时返回
+        return billRepository.getUserByToken(model.getToken()).getUserId(); // 临时返回
     }
-
 
 
 }

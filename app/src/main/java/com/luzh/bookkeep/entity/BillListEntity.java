@@ -6,7 +6,6 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
-import java.math.BigDecimal;
 
 @Entity(tableName = "bill_list")
 public class BillListEntity {

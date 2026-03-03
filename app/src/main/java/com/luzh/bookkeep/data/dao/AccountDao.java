@@ -7,8 +7,6 @@ import androidx.room.Query;
 import androidx.room.Update;
 
 import com.luzh.bookkeep.entity.AccountEntity;
-import com.luzh.bookkeep.entity.BillBook;
-
 import java.util.List;
 
 @Dao

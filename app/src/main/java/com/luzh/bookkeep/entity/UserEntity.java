@@ -5,8 +5,6 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
-import java.util.Date;
-
 @Entity(tableName = "user")
 public class UserEntity {
     @PrimaryKey(autoGenerate = true)
@@ -187,6 +185,35 @@ public class UserEntity {
 
     }
 
+    @Override
+    public String toString() {
+        return "UserEntity{" +
+                "id=" + id +
+                ", userId='" + userId + '\'' +
+                ", username='" + username + '\'' +
+                ", password='" + password + '\'' +
+                ", salt='" + salt + '\'' +
+                ", tel='" + tel + '\'' +
+                ", nickname='" + nickname + '\'' +
+                ", email='" + email + '\'' +
+                ", token='" + token + '\'' +
+                ", avatar='" + avatar + '\'' +
+                ", gender=" + gender +
+                ", birthday='" + birthday + '\'' +
+                ", bio='" + bio + '\'' +
+                ", notificationEnabled=" + notificationEnabled +
+                ", reminderEnabled=" + reminderEnabled +
+                ", budgetLimit=" + budgetLimit +
+                ", isLoggedIn=" + isLoggedIn +
+                ", loginTime='" + loginTime + '\'' +
+                ", isDeleted=" + isDeleted +
+                ", isSetOut='" + isSetOut + '\'' +
+                ", appId='" + appId + '\'' +
+                ", isUpdate='" + isUpdate + '\'' +
+                ", createTime='" + createTime + '\'' +
+                ", updateTime='" + updateTime + '\'' +
+                '}';
+    }
 
     public Integer getId() {
         return id;

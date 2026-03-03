@@ -13,6 +13,7 @@ import com.luzh.bookkeep.ui.main.fragment.BillListFragmentViewModel;
 import com.luzh.bookkeep.ui.main.fragment.BillReportFragmentViewModel;
 import com.luzh.bookkeep.ui.main.fragment.MiFragmentViewModel;
 import com.luzh.bookkeep.ui.mi.classmamagent.ClassManagentViewModel;
+import com.luzh.bookkeep.ui.mi.classmamagent.edit.CategoryEditViewModel;
 import com.luzh.bookkeep.ui.register.RegisterViewModel;
 
 import androidx.annotation.NonNull;
@@ -73,6 +74,8 @@ public class AppViewModelFactory extends ViewModelProvider.NewInstanceFactory {
             return (T) new AccountAddViewModel(mApplication, mRepository);
         } else if (modelClass.isAssignableFrom(AccountEditViewModel.class)) {
             return (T) new AccountEditViewModel(mApplication, mRepository);
+        } else if (modelClass.isAssignableFrom(CategoryEditViewModel.class)) {
+            return (T) new CategoryEditViewModel(mApplication, mRepository);
         }
 
         throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass.getName());

@@ -147,4 +147,7 @@ public class BillRepository {
         db.accountDao().deleteById(id);
     }
 
+    public UserEntity getUserByToken(String token) {
+        return db.userDao().getUserByToken(token);
+    }
 }
