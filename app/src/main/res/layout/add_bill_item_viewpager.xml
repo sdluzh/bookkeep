@@ -4,11 +4,11 @@
 
     <data>
         <import type="android.view.View" />
-        <import type="com.luzh.bookkeep.ui.addaccount.adapter.AccountAddItemViewModel" />
+        <import type="com.luzh.bookkeep.ui.addbill.adapter.BillAddItemViewModel" />
 
         <variable
             name="viewModel"
-            type="AccountAddItemViewModel" />
+            type="com.luzh.bookkeep.ui.addbill.adapter.BillAddItemViewModel" />
     </data>
 
     <RelativeLayout
@@ -188,29 +188,10 @@
                     >
 
                     <TextView
-                        android:visibility="gone"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:text="@{viewModel.addBillSort}"
-                        android:textColor="#1D1D1D"
-                        android:textSize="20sp"
-                        />
-                    <TextView
-                        android:visibility="gone"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:text=" > "
-                        android:textColor="#666666"
-                        android:textSize="20sp"
-                        android:layout_marginHorizontal="4dp"
-                        />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:text="@{viewModel.addBillSortTwo}"
+                        android:text="@{viewModel.addBillClass}"
                         android:textColor="#1D1D1D"
                         android:textSize="20sp"
                         />
@@ -256,10 +237,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:text="@{viewModel.addBillSort}"
+                        android:text="@{viewModel.addBillAccount}"
                         android:textColor="#1D1D1D"
                         android:textSize="20sp"
-                        binding:onClickCommand="@{viewModel.AddBillSortOneOnClickCommand}"
+                        binding:onClickCommand="@{viewModel.AddBillAccountOnClickCommand}"
                         />
 
 

@@ -27,6 +27,9 @@ public class BillListEntity {
     @ColumnInfo(name = "bill_book_id")
     public Integer billBookId;//账单账本id
 
+    @ColumnInfo(name = "bill_account_id")
+    public Integer accountId; // 账户 ID
+
     @ColumnInfo(name = "bill_photo")
     public String billPhoto;// 图片
 
@@ -95,4 +98,25 @@ public class BillListEntity {
         this.createTime = createTime;
         this.updateTime = updateTime;
     }
+
+    @Ignore
+    public BillListEntity(String billTime, int billListId, int billTypeId, double billMoney, Integer billBookId,Integer accountId, String billPhoto, String billPhotoLocal, String remark, String isDel, String isUpdate, String userId, String appId, String createTime, String updateTime) {
+        this.billTime = billTime;
+        this.billListId = billListId;
+        this.billTypeId = billTypeId;
+        this.billMoney = billMoney;
+        this.billBookId = billBookId;
+        this.accountId = accountId;
+        this.billPhoto = billPhoto;
+        this.billPhotoLocal = billPhotoLocal;
+        this.remark = remark;
+        this.isDel = isDel;
+        this.isUpdate = isUpdate;
+        this.userId = userId;
+        this.appId = appId;
+        this.createTime = createTime;
+        this.updateTime = updateTime;
+    }
+
+
 }

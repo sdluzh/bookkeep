@@ -1,4 +1,4 @@
-package com.luzh.bookkeep.ui.addaccount;
+package com.luzh.bookkeep.ui.addbill;
 
 import android.app.Application;
 import android.app.DatePickerDialog;
@@ -17,14 +17,16 @@ import com.luzh.bookkeep.BR;
 import com.luzh.bookkeep.R;
 import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.data.db.BillRepository;
+import com.luzh.bookkeep.entity.AccountEntity;
 import com.luzh.bookkeep.entity.BillBook;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
 import com.luzh.bookkeep.javabean.ClassTypeBean;
 import com.luzh.bookkeep.javabean.JavaBean;
-import com.luzh.bookkeep.ui.addaccount.adapter.AccountAddItemViewModel;
-import com.luzh.bookkeep.ui.addaccount.dialog.BillAddAccountClassXpopup;
-import com.luzh.bookkeep.ui.addaccount.dialog.OnBillAddAccountListener;
+import com.luzh.bookkeep.ui.addbill.adapter.BillAddItemViewModel;
+import com.luzh.bookkeep.ui.addbill.dialog.BillAddAccountClassXpopup;
+import com.luzh.bookkeep.ui.addbill.dialog.BillAddSelectXpopup;
+import com.luzh.bookkeep.ui.addbill.dialog.OnBillAddAccountListener;
 import com.lxj.xpopup.XPopup;
 import com.qiniu.android.common.FixedZone;
 import com.qiniu.android.storage.Configuration;
@@ -52,13 +54,13 @@ import me.luzh.mvvmhabit.utils.ToastUtils;
 import me.tatarka.bindingcollectionadapter2.BindingViewPagerAdapter;
 import me.tatarka.bindingcollectionadapter2.ItemBinding;
 
-public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
+public class BillAddViewModel extends BaseViewModel<DemoRepository> {
 
     public ObservableField<String> addTitle =  new ObservableField<>("默认账本");
     private List<String> itemPageTitleList = new ArrayList<>();
 
 
-    AccountAddActivity mActivity;
+    BillAddActivity mActivity;
     Context mContext;
 
     private UploadManager uploadManager;
@@ -81,11 +83,11 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
 
 
     //给ViewPager添加ObservableList
-    public ObservableList<AccountAddItemViewModel> items = new ObservableArrayList<>();
+    public ObservableList<BillAddItemViewModel> items = new ObservableArrayList<>();
     //给ViewPager添加ItemBinding
-    public ItemBinding<AccountAddItemViewModel> itemBinding = ItemBinding.of(BR.viewModel, R.layout.add_bill_item_viewpager);
+    public ItemBinding<BillAddItemViewModel> itemBinding = ItemBinding.of(BR.viewModel, R.layout.add_bill_item_viewpager);
 
-    private AccountAddItemViewModel itemViewModel;
+    private BillAddItemViewModel itemViewModel;
 
     public UIChangeObservable uc = new UIChangeObservable();
 
@@ -99,7 +101,7 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
     }
 
 
-    public AccountAddViewModel(@NonNull Application application, DemoRepository model) {
+    public BillAddViewModel(@NonNull Application application, DemoRepository model) {
         super(application, model);
 
         uploadManager = new UploadManager(config);
@@ -112,9 +114,9 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
 
 
     //给ViewPager添加PageTitle
-    public final BindingViewPagerAdapter.PageTitles<AccountAddItemViewModel> pageTitles = new BindingViewPagerAdapter.PageTitles<AccountAddItemViewModel>() {
+    public final BindingViewPagerAdapter.PageTitles<BillAddItemViewModel> pageTitles = new BindingViewPagerAdapter.PageTitles<BillAddItemViewModel>() {
         @Override
-        public CharSequence getPageTitle(int position, AccountAddItemViewModel item) {
+        public CharSequence getPageTitle(int position, BillAddItemViewModel item) {
             switch ( position){
                 case 0:
                 case 1:
@@ -134,7 +136,7 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
             Log.d("TAG", "onPageSelected: " + index);
             itemViewModel = items.get(index);
             databaseClass(itemPageTitleList.get(index));
-            itemViewModel.addBillSortTwo.set(index == 0 ? "伙食费" : "工资");
+            itemViewModel.addBillClass.set(index == 0 ? "伙食费" : "工资");
         }
     });
 
@@ -168,7 +170,7 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
      * @param activity
      * @param context
      */
-    public void bindActivityContext(AccountAddActivity activity,Context  context){
+    public void bindActivityContext(BillAddActivity activity, Context  context){
         mActivity=activity;
         mContext=context;
 
@@ -177,7 +179,7 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
 //        itemPageTitleList.add("转账");
         //模拟3个ViewPager页面
         for (int i = 1; i <= 2; i++) {
-            AccountAddItemViewModel itemViewModel = new AccountAddItemViewModel(this, itemPageTitleList.get(i-1));
+            BillAddItemViewModel itemViewModel = new BillAddItemViewModel(this, itemPageTitleList.get(i-1));
             items.add(itemViewModel);
         }
 
@@ -235,6 +237,10 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
         }
     });
 
+
+
+
+
     private void AccountBook() {
         String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
 
@@ -245,7 +251,7 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
             return;
         }
 
-        String classType = itemViewModel.addBillSortTwo.get();
+        String classType = itemViewModel.addBillClass.get();
         String billPhoto = itemViewModel.addBillPhoto.get();
         String billPhotoLocal = itemViewModel.addBillPhotoLocal.get();
         String remark = itemViewModel.etRemark.get();
@@ -254,9 +260,43 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
         if(mBillClassTypeEntity == null){
             mBillClassTypeEntity = billRepository.getCillClassTypeByName(classType);
         }
+
+        if (mBillClassTypeEntity == null) {
+            ToastUtils.showShort("请选择分类！");
+            return;
+        }
         BillBook billBook = billRepository.getBookNameByName("默认账本");
 
-        BillListEntity billListEntity = new BillListEntity( billTime, 0, mBillClassTypeEntity.id, Double.parseDouble(billMoney), billBook.id, billPhoto, billPhotoLocal, remark, "0", "0", billBook.userId, "", time, "");
+        if (billBook == null) {
+            ToastUtils.showShort("未找到默认账本！");
+            return;
+        }
+
+        // 如果是收入账单且没有填写账户，默认选择"其他账户"中的第一个
+        Integer accountId = null;
+        if (mBillClassTypeEntity != null && mBillClassTypeEntity.billClassType.equals("收入")) {
+            AccountEntity defaultAccount = billRepository.getFirstAccountByType("其他");
+            if (defaultAccount != null) {
+                accountId = defaultAccount.id;
+            }
+        }
+
+        BillListEntity billListEntity = new BillListEntity(
+                billTime,
+                0,
+                mBillClassTypeEntity.id,
+                Double.parseDouble(billMoney),
+                billBook.id,
+                accountId,
+                billPhoto,
+                billPhotoLocal,
+                remark,
+                "0",
+                "0",
+                billBook.userId,
+                "",
+                time,
+                "");
 
         billRepository.addBill(billListEntity);
 
@@ -410,9 +450,33 @@ public class AccountAddViewModel extends BaseViewModel<DemoRepository> {
                     public void onSuccess(Object o) {
 
                         BillClassTypeEntity billClassTypeEntity = (BillClassTypeEntity) o;
-                        itemViewModel.addBillSortTwo.set(billClassTypeEntity.billName);
+                        itemViewModel.addBillClass.set(billClassTypeEntity.billName);
                         mBillClassTypeEntity = billClassTypeEntity;
 
+                    }
+                })).show();
+    }
+
+    /**
+     * 显示账户选择弹窗
+     */
+    public void showAccountSelectDialog() {
+        List<AccountEntity> accounts = billRepository.getAllAccounts();
+
+        if (accounts == null || accounts.isEmpty()) {
+            ToastUtils.showShort("请先添加账户！");
+            return;
+        }
+
+        new XPopup.Builder(mContext)
+                .dismissOnBackPressed(false)
+                .dismissOnTouchOutside(false)
+                .asCustom(new BillAddSelectXpopup(mContext, accounts, new OnBillAddAccountListener() {
+                    @Override
+                    public void onSuccess(Object o) {
+                        AccountEntity account = (AccountEntity) o;
+                        itemViewModel.selectedAccount = account;
+                        itemViewModel.addBillAccount.set(account.accountName);
                     }
                 })).show();
     }

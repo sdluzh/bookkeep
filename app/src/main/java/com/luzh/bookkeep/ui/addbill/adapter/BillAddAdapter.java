@@ -1,4 +1,4 @@
-package com.luzh.bookkeep.ui.addaccount.adapter;
+package com.luzh.bookkeep.ui.addbill.adapter;
 
 
 import android.view.ViewGroup;
@@ -10,11 +10,11 @@ import com.luzh.bookkeep.databinding.AddBillItemViewpagerBinding;
 
 import me.tatarka.bindingcollectionadapter2.BindingViewPagerAdapter;
 
-public class AccountAddAdapter extends BindingViewPagerAdapter<AccountAddItemViewModel> {
+public class BillAddAdapter extends BindingViewPagerAdapter<BillAddItemViewModel> {
 
 
     @Override
-    public void onBindBinding(final ViewDataBinding binding, int variableId, int layoutRes, final int position, AccountAddItemViewModel item) {
+    public void onBindBinding(final ViewDataBinding binding, int variableId, int layoutRes, final int position, BillAddItemViewModel item) {
         super.onBindBinding(binding, variableId, layoutRes, position, item);
         //这里可以强转成ViewPagerItemViewModel对应的ViewDataBinding，
         AddBillItemViewpagerBinding _binding = (AddBillItemViewpagerBinding) binding;

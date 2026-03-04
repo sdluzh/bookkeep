@@ -5,7 +5,7 @@ import android.app.Application;
 
 import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.ui.account.AccountEditViewModel;
-import com.luzh.bookkeep.ui.addaccount.AccountAddViewModel;
+import com.luzh.bookkeep.ui.addbill.BillAddViewModel;
 import com.luzh.bookkeep.ui.login.LoginViewModel;
 import com.luzh.bookkeep.ui.main.MainViewModel;
 import com.luzh.bookkeep.ui.main.fragment.AccountFragmentViewModel;
@@ -70,8 +70,8 @@ public class AppViewModelFactory extends ViewModelProvider.NewInstanceFactory {
             return (T) new RegisterViewModel(mApplication, mRepository);
         } else if (modelClass.isAssignableFrom(ClassManagentViewModel.class)){
             return (T) new ClassManagentViewModel(mApplication, mRepository);
-        } else if (modelClass.isAssignableFrom(AccountAddViewModel.class)) {
-            return (T) new AccountAddViewModel(mApplication, mRepository);
+        } else if (modelClass.isAssignableFrom(BillAddViewModel.class)) {
+            return (T) new BillAddViewModel(mApplication, mRepository);
         } else if (modelClass.isAssignableFrom(AccountEditViewModel.class)) {
             return (T) new AccountEditViewModel(mApplication, mRepository);
         } else if (modelClass.isAssignableFrom(CategoryEditViewModel.class)) {

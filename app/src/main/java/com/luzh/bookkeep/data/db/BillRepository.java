@@ -148,4 +148,12 @@ public class BillRepository {
     public UserEntity getUserByToken(String token) {
         return db.userDao().getUserByToken(token);
     }
+
+    public AccountEntity getFirstAccountByType(String type) {
+        List<AccountEntity> accounts = db.accountDao().getByType(type);
+        if (accounts != null && !accounts.isEmpty()) {
+            return accounts.get(0);
+        }
+        return db.accountDao().getFirstAccountByType(type);
+    }
 }

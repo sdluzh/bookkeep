@@ -28,21 +28,45 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="@color/colorPrimary"
-            android:elevation="4dp"
-            app:navigationIcon="@mipmap/back"
-            app:title="@{viewModel.isEditMode ? @string/edit_account : @string/add_account}"
-            app:titleTextColor="@color/white">
+           >
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_marginEnd="16dp"
-                android:text="保存"
-                android:textColor="@color/white"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                binding:onClickCommand="@{viewModel.saveCommand}" />
+                <!-- Back 按钮 -->
+                <ImageButton
+                    android:id="@+id/btnBack"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@mipmap/icon_left"
+                    android:contentDescription="返回"
+                    binding:onClickCommand="@{viewModel.backOnClickCommand}"/>
+
+                <!-- 标题 -->
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@{viewModel.isEditMode ? @string/edit_account : @string/add_account}"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <!-- 保存按钮 -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:text="保存"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    binding:onClickCommand="@{viewModel.saveCommand}" />
+            </LinearLayout>
         </androidx.appcompat.widget.Toolbar>
 
         <ScrollView

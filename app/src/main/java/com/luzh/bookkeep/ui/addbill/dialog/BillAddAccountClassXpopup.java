@@ -1,4 +1,4 @@
-package com.luzh.bookkeep.ui.addaccount.dialog;
+package com.luzh.bookkeep.ui.addbill.dialog;
 
 import android.content.Context;
 import android.widget.Button;

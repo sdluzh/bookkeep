@@ -23,7 +23,7 @@ public interface AccountDao {
     @Insert
     void insert(AccountEntity[] array);
 
-    @Query("SELECT * FROM bill_account ORDER BY id DESC")
+    @Query("SELECT * FROM bill_account ORDER BY id ASC")
     List<AccountEntity> getAll();
 
     @Query("SELECT * FROM bill_account WHERE user_id = :userId ORDER BY id DESC")
@@ -40,4 +40,7 @@ public interface AccountDao {
 
     @Query("DELETE FROM bill_account WHERE id = :id")
     void deleteById(int id);
+
+    @Query("SELECT * FROM bill_account WHERE account_type = :type ORDER BY id ASC LIMIT 1")
+    AccountEntity getFirstAccountByType(String type);
 }

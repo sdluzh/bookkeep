@@ -16,8 +16,7 @@ import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.data.db.BillRepository;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
-import com.luzh.bookkeep.entity.DemoEntity;
-import com.luzh.bookkeep.ui.addaccount.AccountAddActivity;
+import com.luzh.bookkeep.ui.addbill.BillAddActivity;
 import com.luzh.bookkeep.ui.main.adapter.BillListItemRecycleItemViewModel;
 import com.luzh.bookkeep.ui.main.adapter.BillListRecycleItemViewModel;
 import com.luzh.bookkeep.utils.DateUtils;
@@ -28,14 +27,12 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import me.luzh.mvvmhabit.base.BaseViewModel;
-import me.luzh.mvvmhabit.base.MultiItemViewModel;
 import me.luzh.mvvmhabit.binding.command.BindingAction;
 import me.luzh.mvvmhabit.binding.command.BindingCommand;
 import me.luzh.mvvmhabit.utils.StringUtils;
@@ -88,7 +85,7 @@ public int currentFilterType = 0; // 0-全部, 1-今日, 2-本周, 3-本月
         public void call() {
 
             Log.e("token", PublicParms.token);
-            startActivity(AccountAddActivity.class);
+            startActivity(BillAddActivity.class);
 
         }
     });

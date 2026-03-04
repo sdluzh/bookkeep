@@ -39,7 +39,7 @@
             tools:ignore="Instantiatable" />
         <activity android:name="com.luzh.bookkeep.ui.mi.classmamagent.edit.CategoryEditActivity"
             tools:ignore="Instantiatable" />
-        <activity android:name="com.luzh.bookkeep.ui.addaccount.AccountAddActivity"
+        <activity android:name="com.luzh.bookkeep.ui.addbill.BillAddActivity"
             tools:ignore="Instantiatable" />
         <activity android:name="com.luzh.bookkeep.ui.account.AccountEditActivity"
             tools:ignore="Instantiatable" />

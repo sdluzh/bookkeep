@@ -1,4 +1,4 @@
-package com.luzh.bookkeep.ui.addaccount;
+package com.luzh.bookkeep.ui.addbill;
 
 import android.Manifest;
 import android.content.Intent;
@@ -18,7 +18,7 @@ import com.google.android.material.tabs.TabLayout;
 import com.luzh.bookkeep.app.AppApplication;
 import com.luzh.bookkeep.app.AppViewModelFactory;
 import com.luzh.bookkeep.databinding.ActivityAccountAddBinding;
-import com.luzh.bookkeep.ui.addaccount.adapter.AccountAddAdapter;
+import com.luzh.bookkeep.ui.addbill.adapter.BillAddAdapter;
 import com.luzh.bookkeep.utils.BitmapUtils;
 import com.luzh.bookkeep.utils.CameraUtil;
 import com.luzh.bookkeep.utils.WatermarkUtils;
@@ -36,7 +36,7 @@ import me.luzh.mvvmhabit.base.BaseActivity;
 import me.luzh.mvvmhabit.utils.ToastUtils;
 import me.luzh.mvvmhabit.utils.Utils;
 
-public class AccountAddActivity extends BaseActivity<ActivityAccountAddBinding, AccountAddViewModel> {
+public class BillAddActivity extends BaseActivity<ActivityAccountAddBinding, BillAddViewModel> {
 
 
     final RxPermissions rxPermissions = new RxPermissions(this);
@@ -66,20 +66,20 @@ public class AccountAddActivity extends BaseActivity<ActivityAccountAddBinding, 
     }
 
     @Override
-    public AccountAddViewModel initViewModel() {
+    public BillAddViewModel initViewModel() {
         //使用自定义的ViewModelFactory来创建ViewModel
         AppViewModelFactory factory = AppViewModelFactory.getInstance(AppApplication.getInstance());
-        return ViewModelProviders.of(this, factory).get(AccountAddViewModel.class);
+        return ViewModelProviders.of(this, factory).get(BillAddViewModel.class);
     }
 
     @Override
     public void initData() {
         // 使用 TabLayout 和 ViewPager 相关联
-        viewModel.bindActivityContext(AccountAddActivity.this, this);
+        viewModel.bindActivityContext(BillAddActivity.this, this);
         binding.tabs.setupWithViewPager(binding.viewPager);
         binding.viewPager.addOnPageChangeListener(new TabLayout.TabLayoutOnPageChangeListener(binding.tabs));
         //给ViewPager设置adapter
-        binding.setAdapter(new AccountAddAdapter());
+        binding.setAdapter(new BillAddAdapter());
 
     }
 
@@ -169,7 +169,7 @@ public class AccountAddActivity extends BaseActivity<ActivityAccountAddBinding, 
             System.out.println("777777-----");
 
             switch (requestCode) {
-                case AccountAddViewModel.CAMERA_REQUEST_ONE:
+                case BillAddViewModel.CAMERA_REQUEST_ONE:
                     viewModel.itemViewModelSetString(true,imagePath);
                     break;
             }
@@ -197,14 +197,14 @@ public class AccountAddActivity extends BaseActivity<ActivityAccountAddBinding, 
                              "",
                             "",//司机姓名
                             "",//整车照
-                            AccountAddActivity.this
+                            BillAddActivity.this
                     );
 
                     String pathName = Utils.getContext().getExternalFilesDir(Environment.DIRECTORY_PICTURES) + "/" + System.currentTimeMillis() + ".jpg";
-                    BitmapUtils.saveBitmap(AccountAddActivity.this, bm, pathName);
+                    BitmapUtils.saveBitmap(BillAddActivity.this, bm, pathName);
                     viewModel.itemViewModelSetString(true,pathName);
 
-                    new Compressor(AccountAddActivity.this)
+                    new Compressor(BillAddActivity.this)
                             .compressToFileAsFlowable(new File(pathName))
                             .subscribeOn(Schedulers.io())
                             .observeOn(AndroidSchedulers.mainThread())

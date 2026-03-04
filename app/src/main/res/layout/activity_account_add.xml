@@ -5,11 +5,11 @@
     <data>
         <variable
             name="viewModel"
-            type="com.luzh.bookkeep.ui.addaccount.AccountAddViewModel" />
+            type="com.luzh.bookkeep.ui.addbill.BillAddViewModel" />
 
         <variable
             name="adapter"
-            type="com.luzh.bookkeep.ui.addaccount.adapter.AccountAddAdapter" />
+            type="com.luzh.bookkeep.ui.addbill.adapter.BillAddAdapter" />
     </data>
 
 
