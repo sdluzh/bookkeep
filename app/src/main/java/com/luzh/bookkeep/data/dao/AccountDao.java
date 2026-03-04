@@ -43,4 +43,7 @@ public interface AccountDao {
 
     @Query("SELECT * FROM bill_account WHERE account_type = :type ORDER BY id ASC LIMIT 1")
     AccountEntity getFirstAccountByType(String type);
+
+    @Query("SELECT * FROM bill_account WHERE id = :accountId")
+    AccountEntity getById(Integer accountId);
 }

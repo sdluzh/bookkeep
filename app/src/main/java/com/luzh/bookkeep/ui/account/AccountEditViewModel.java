@@ -12,6 +12,7 @@ import androidx.databinding.ObservableInt;
 import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.data.db.BillRepository;
 import com.luzh.bookkeep.entity.AccountEntity;
+import com.luzh.bookkeep.entity.AccountTransactionEntity;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -123,8 +124,9 @@ public class AccountEditViewModel extends BaseViewModel<DemoRepository> {
         @Override
         public void call() {
             if (existingAccount != null) {
-                billRepository.deleteAccount(existingAccount);
-                ToastUtils.showShort("删除成功");
+//                billRepository.deleteAccount(existingAccount);
+//                ToastUtils.showShort("删除成功");
+                deleteAccountWithTransactionRecord();
 
                 finish();
             }
@@ -163,20 +165,37 @@ public class AccountEditViewModel extends BaseViewModel<DemoRepository> {
      * 创建新账户
      */
     private void createAccount(String time) {
+        String userId = billRepository.getCurrentUserId();
+        double balance = Double.parseDouble(accountBalance.get());
+
         AccountEntity account = new AccountEntity();
         account.accountName = accountName.get().trim();
         account.accountType = accountTypes[selectedAccountTypeIndex.get()];
-        account.accountBalance = Double.parseDouble(accountBalance.get());
+        account.accountBalance = balance;
         account.accountIcon = ""; // 可以后续添加图标选择功能
         account.accountRemark = accountRemark.get().trim();
-        account.userId = getCurrentUserId();
-        account.isDefault = isDefault.get() ? "1" : "0";
+        account.userId = userId;
+
+        // 如果当前账户设置为默认账户，先将其他账户的默认状态取消
+        if (isDefault.get()) {
+            billRepository.clearAllDefaultAccounts(userId);
+            account.isDefault = "1";
+        } else {
+            account.isDefault = "0";
+        }
+
         account.isDelete = "0";
         account.isHttp = "0";
         account.createTime = time;
         account.updateTime = time;
 
         billRepository.addAccount(account);
+
+        // 如果初始余额大于 0，记录资金变化
+        if (balance > 0) {
+            recordInitialBalanceTransaction(account, balance, userId, time);
+        }
+
         ToastUtils.showShort("添加成功");
 
         // 关闭页面
@@ -185,23 +204,135 @@ public class AccountEditViewModel extends BaseViewModel<DemoRepository> {
     }
 
     /**
+     * 记录初始余额的资金变化
+     */
+    private void recordInitialBalanceTransaction(AccountEntity account, double balance, String userId, String time) {
+        AccountTransactionEntity transaction = new AccountTransactionEntity();
+        transaction.accountId = account.id;
+        transaction.transactionType = "initial"; // 初始入账
+        transaction.amount = balance;
+        transaction.balanceBefore = 0.0;
+        transaction.balanceAfter = balance;
+        transaction.billId = null; // 不关联账单
+        transaction.remark = "账户初始化";
+        transaction.userId = userId;
+        transaction.createTime = time;
+
+        billRepository.addAccountTransaction(transaction);
+    }
+
+    /**
      * 更新账户
      */
     private void updateAccount(String time) {
+        String userId = billRepository.getCurrentUserId();
+        double oldBalance = existingAccount.accountBalance;
+        double newBalance = Double.parseDouble(accountBalance.get());
+        double balanceDiff = newBalance - oldBalance;
+
         existingAccount.accountName = accountName.get().trim();
         existingAccount.accountType = accountTypes[selectedAccountTypeIndex.get()];
-        existingAccount.accountBalance = Double.parseDouble(accountBalance.get());
+        existingAccount.accountBalance = newBalance;
         existingAccount.accountRemark = accountRemark.get().trim();
-        existingAccount.isDefault = isDefault.get() ? "1" : "0";
+
+        // 如果当前账户设置为默认账户，先将其他账户的默认状态取消
+        if (isDefault.get()) {
+            billRepository.clearAllDefaultAccounts(userId);
+            existingAccount.isDefault = "1";
+        } else {
+            existingAccount.isDefault = "0";
+        }
+
         existingAccount.updateTime = time;
 
         billRepository.updateAccount(existingAccount);
+
+        // 如果余额发生变化，记录资金变化
+        if (balanceDiff != 0) {
+            recordBalanceAdjustmentTransaction(existingAccount, oldBalance, newBalance, balanceDiff, userId, time);
+        }
+
         ToastUtils.showShort("更新成功");
 
         // 关闭页面
         finish();
 
 
+    }
+
+
+    /**
+     * 记录余额调整的资金变化
+     */
+    private void recordBalanceAdjustmentTransaction(AccountEntity account, double oldBalance,
+                                                    double newBalance, double diff,
+                                                    String userId, String time) {
+        AccountTransactionEntity transaction = new AccountTransactionEntity();
+        transaction.accountId = account.id;
+
+        if (diff > 0) {
+            transaction.transactionType = "adjustment_in"; // 调增
+            transaction.amount = diff;
+            transaction.remark = accountRemark.get().trim() + " - 余额调增";
+        } else {
+            transaction.transactionType = "adjustment_out"; // 调减
+            transaction.amount = Math.abs(diff);
+            transaction.remark = accountRemark.get().trim() + " - 余额调减";
+        }
+
+        transaction.balanceBefore = oldBalance;
+        transaction.balanceAfter = newBalance;
+        transaction.billId = null; // 不关联账单
+        transaction.userId = userId;
+        transaction.createTime = time;
+
+        billRepository.addAccountTransaction(transaction);
+    }
+
+    /**
+     * 删除账户并记录资金变化
+     */
+    private void deleteAccountWithTransactionRecord() {
+        String userId = billRepository.getCurrentUserId();
+        String time = dateFormat.format(new Date());
+        double balance = existingAccount.accountBalance;
+
+        // 如果账户还有余额，先记录资金清零的变化
+        if (balance != 0) {
+            recordAccountClearTransaction(existingAccount, balance, userId, time);
+        }
+
+        billRepository.deleteAccount(existingAccount);
+        ToastUtils.showShort("删除成功");
+
+        finish();
+    }
+
+    /**
+     * 记录账户清零的资金变化
+     */
+    private void recordAccountClearTransaction(AccountEntity account, double balance,
+                                               String userId, String time) {
+        AccountTransactionEntity transaction = new AccountTransactionEntity();
+        transaction.accountId = account.id;
+
+        if (balance > 0) {
+            transaction.transactionType = "clear_out"; // 清出
+            transaction.amount = balance;
+            transaction.remark = "账户删除 - 资金清出";
+        } else {
+            transaction.transactionType = "clear_in"; // 清入（理论上不会出现）
+            transaction.amount = Math.abs(balance);
+            transaction.remark = "账户删除 - 资金清入";
+        }
+
+        transaction.balanceBefore = balance;
+        transaction.balanceAfter = 0.0;
+        transaction.billId = null; // 不关联账单
+        transaction.userId = userId;
+        transaction.createTime = time;
+
+        billRepository.addAccountTransaction(transaction);
     }
 
     /**

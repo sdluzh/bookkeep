@@ -19,4 +19,6 @@ public interface BillListDao {
     @Query("SELECT * FROM bill_list ORDER BY bill_time DESC")
     List<BillListEntity> getAll();
 
+    @Query("DELETE FROM bill_list WHERE id = :id")
+    void delete(Integer id);
 }

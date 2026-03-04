@@ -275,10 +275,20 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
         // 如果是收入账单且没有填写账户，默认选择"其他账户"中的第一个
         Integer accountId = null;
         if (mBillClassTypeEntity != null && mBillClassTypeEntity.billClassType.equals("收入")) {
-            AccountEntity defaultAccount = billRepository.getFirstAccountByType("其他");
-            if (defaultAccount != null) {
-                accountId = defaultAccount.id;
+            // 如果用户手动选择了账户，使用手动选择的；否则使用默认账户
+            if (itemViewModel.selectedAccount != null) {
+                accountId = itemViewModel.selectedAccount.id;
+            } else {
+                AccountEntity defaultAccount = billRepository.getFirstAccountByType("其他");
+                if (defaultAccount != null) {
+                    accountId = defaultAccount.id;
+                    itemViewModel.selectedAccount = defaultAccount;
+                    itemViewModel.addBillAccount.set(defaultAccount.accountName);
+                }
             }
+        } else if (itemViewModel.selectedAccount != null) {
+            // 支出账单，如果选择了账户
+            accountId = itemViewModel.selectedAccount.id;
         }
 
         BillListEntity billListEntity = new BillListEntity(

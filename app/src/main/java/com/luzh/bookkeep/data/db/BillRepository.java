@@ -5,6 +5,7 @@ import android.content.Context;
 
 
 import com.luzh.bookkeep.entity.AccountEntity;
+import com.luzh.bookkeep.entity.AccountTransactionEntity;
 import com.luzh.bookkeep.entity.BillBook;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
@@ -30,6 +31,10 @@ public class BillRepository {
 
     public void addBill(BillListEntity bill) {
         db.billListDao().insert(bill);
+        // 如果有关联账户，更新账户余额并记录变动
+        if (bill.accountId != null) {
+            updateAccountBalanceAndCreateTransaction(bill);
+        }
     }
 
     public List<BillListEntity> getBills() {
@@ -137,9 +142,7 @@ public class BillRepository {
         db.accountDao().update(account);
     }
 
-    public void deleteAccount(AccountEntity account) {
-        db.accountDao().delete(account);
-    }
+
 
     public void deleteAccountById(int id) {
         db.accountDao().deleteById(id);
@@ -149,11 +152,152 @@ public class BillRepository {
         return db.userDao().getUserByToken(token);
     }
 
+    public List<AccountTransactionEntity> getAccountTransactionsByAccountId(int accountId) {
+        return db.accountTransactionDao().getByAccountId(accountId);
+    }
+
+
+    /**
+     * 获取当前登录用户 ID
+     */
+    public String getCurrentUserId() {
+        UserEntity user = db.userDao().getUserOnLine();
+        if (user != null) {
+            return user.id + "";
+        }
+        // 如果没有在线用户，返回默认值或抛出异常
+        return "0";
+    }
     public AccountEntity getFirstAccountByType(String type) {
         List<AccountEntity> accounts = db.accountDao().getByType(type);
         if (accounts != null && !accounts.isEmpty()) {
             return accounts.get(0);
         }
         return db.accountDao().getFirstAccountByType(type);
+    }
+
+    /**
+     * 更新账户余额并创建交易记录
+     */
+    private void updateAccountBalanceAndCreateTransaction(BillListEntity bill) {
+        AccountEntity account = db.accountDao().getById(bill.accountId);
+        if (account == null) {
+            return;
+        }
+
+        int billType = getCillClassTypeByTypeId(bill.billTypeId);
+        double currentBalance = account.accountBalance;
+        double newBalance = currentBalance;
+        String transactionType = "";
+
+        // 根据账单类型计算新余额
+        if (billType == BillClassTypeEntity.TYPE_INCOME) { // 收入
+            newBalance = currentBalance + bill.billMoney;
+            transactionType = "income";
+        } else if (billType == BillClassTypeEntity.TYPE_EXPENSE) { // 支出
+            newBalance = currentBalance - bill.billMoney;
+            transactionType = "expense";
+        }
+
+        // 更新账户余额
+        account.accountBalance = newBalance;
+        db.accountDao().update(account);
+
+        // 创建交易记录
+        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
+        AccountTransactionEntity transaction = new AccountTransactionEntity(
+                bill.accountId,
+                transactionType,
+                bill.billMoney,
+                currentBalance,
+                newBalance,
+                bill.id,
+                bill.remark,
+                bill.userId,
+                time
+        );
+        db.accountTransactionDao().insert(transaction);
+    }
+
+    public void deleteBill(BillListEntity bill) {
+        // 如果有交易记录，先恢复账户余额
+        if (bill.accountId != null) {
+            restoreAccountBalance(bill);
+        }
+        db.billListDao().delete(bill.id);
+    }
+
+    /**
+     * 恢复账户余额（删除账单时调用）
+     */
+    private void restoreAccountBalance(BillListEntity bill) {
+        AccountEntity account = db.accountDao().getById(bill.accountId);
+        if (account == null) {
+            return;
+        }
+
+        int billType = getCillClassTypeByTypeId(bill.billTypeId);
+        double currentBalance = account.accountBalance;
+        double newBalance = currentBalance;
+
+        // 反向操作恢复余额
+        if (billType == BillClassTypeEntity.TYPE_INCOME) { // 收入，删除时减少
+            newBalance = currentBalance - bill.billMoney;
+        } else if (billType == BillClassTypeEntity.TYPE_EXPENSE) { // 支出，删除时增加
+            newBalance = currentBalance + bill.billMoney;
+        }
+
+        // 更新账户余额
+        account.accountBalance = newBalance;
+        db.accountDao().update(account);
+
+        // 删除对应的交易记录
+        AccountTransactionEntity transaction = db.accountTransactionDao().getByBillId(bill.id);
+        if (transaction != null) {
+            db.accountTransactionDao().deleteById(transaction.id);
+        }
+    }
+
+    public void addAccountTransaction(AccountTransactionEntity transaction) {
+        db.accountTransactionDao().insert(transaction);
+    }
+
+
+    /**
+     * 清除所有账户的默认状态
+     * @param userId 用户 ID
+     */
+    public void clearAllDefaultAccounts(String userId) {
+        List<AccountEntity> allAccounts = db.accountDao().getByUserId(userId);
+        for (AccountEntity account : allAccounts) {
+            if ("1".equals(account.isDefault)) {
+                account.isDefault = "0";
+                db.accountDao().update(account);
+            }
+        }
+    }
+
+    public void deleteAccount(AccountEntity account) {
+        // 如果删除的是默认账户，需要设置另一个账户为默认账户
+        if ("1".equals(account.isDefault)) {
+            setAnotherAccountAsDefault(account.userId, account.id);
+        }
+        db.accountDao().delete(account);
+    }
+
+    /**
+     * 设置另一个账户为默认账户
+     * @param userId 用户 ID
+     * @param excludeId 要排除的账户 ID（被删除的账户）
+     */
+    private void setAnotherAccountAsDefault(String userId, int excludeId) {
+        List<AccountEntity> allAccounts = db.accountDao().getByUserId(userId);
+        for (AccountEntity account : allAccounts) {
+            if (account.id != excludeId) {
+                account.isDefault = "1";
+                db.accountDao().update(account);
+                break; // 只设置第一个找到的账户为默认
+            }
+        }
     }
 }
