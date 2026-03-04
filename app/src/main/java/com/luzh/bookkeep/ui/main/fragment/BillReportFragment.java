@@ -80,6 +80,13 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
      * 设置数据观察者
      */
     private void setupDataObservers() {
+        // 观察 X 轴日期标签
+        viewModel.xAxisLabels.observe(this, labels -> {
+            if (labels != null) {
+                updateLineChartXAxis(labels);
+            }
+        });
+        
         // 观察折线图数据
         viewModel.lineChartData.observe(this, lineData -> {
             if (lineData != null) {
@@ -154,19 +161,14 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
         // 设置图表边距
         lineChart.setExtraOffsets(10, 10, 10, 10);
 
-        // 设置X轴
+        // 设置 X 轴
         XAxis xAxis = lineChart.getXAxis();
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
         xAxis.setDrawGridLines(false);
         xAxis.setGranularity(1f);
-        xAxis.setValueFormatter(new ValueFormatter() {
-            @Override
-            public String getFormattedValue(float value) {
-                return String.format("%d", (int) value);
-            }
-        });
+        xAxis.setLabelCount(7, true); // 最多显示 7 个标签
 
-        // 设置Y轴（左侧）
+        // 设置 Y 轴（左侧）
         YAxis leftAxis = lineChart.getAxisLeft();
         leftAxis.setDrawGridLines(true);
         leftAxis.setGridColor(Color.parseColor("#eeeeee"));
@@ -177,7 +179,7 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
             }
         });
 
-        // 禁用右侧Y轴
+        // 禁用右侧 Y 轴
         YAxis rightAxis = lineChart.getAxisRight();
         rightAxis.setEnabled(false);
 
@@ -190,6 +192,24 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
         legend.setForm(Legend.LegendForm.CIRCLE);
         legend.setTextSize(12f);
         legend.setXEntrySpace(10f);
+    }
+
+    /**
+     * 更新折线图 X 轴标签
+     */
+    private void updateLineChartXAxis(List<String> labels) {
+        XAxis xAxis = binding.lineChart.getXAxis();
+        xAxis.setValueFormatter(new ValueFormatter() {
+            @Override
+            public String getFormattedValue(float value) {
+                int index = (int) value;
+                if (index >= 0 && index < labels.size()) {
+                    return labels.get(index);
+                }
+                return "";
+            }
+        });
+        binding.lineChart.invalidate();
     }
 
     /**

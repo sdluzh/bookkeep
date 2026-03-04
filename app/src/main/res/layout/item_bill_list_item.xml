@@ -48,8 +48,8 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@{viewModel.billType}"
-                android:textColor="#999999"
+                android:text="@{viewModel.billNote}"
+                android:textColor="#777777"
                 android:textSize="12sp"
                 android:layout_marginTop="4dp" />
 

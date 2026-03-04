@@ -72,6 +72,9 @@ public class BillReportFragmentViewModel extends BaseViewModel<DemoRepository> {
     // 图表数据
     public SingleLiveEvent<LineData> lineChartData = new SingleLiveEvent<>();
     public SingleLiveEvent<PieData> pieChartData = new SingleLiveEvent<>();
+    
+    // X 轴日期标签
+    public SingleLiveEvent<List<String>> xAxisLabels = new SingleLiveEvent<>();
 
     // 是否正在加载
     public ObservableField<Boolean> isLoading = new ObservableField<>(false);
@@ -250,6 +253,7 @@ public class BillReportFragmentViewModel extends BaseViewModel<DemoRepository> {
     private void generateLineChartData(List<BillListEntity> bills) {
         Map<String, Double> dailyIncome = new HashMap<>();
         Map<String, Double> dailyExpense = new HashMap<>();
+        List<String> dateLabels = new ArrayList<>();
 
         SimpleDateFormat sdf = new SimpleDateFormat("MM-dd");
 
@@ -260,6 +264,10 @@ public class BillReportFragmentViewModel extends BaseViewModel<DemoRepository> {
                 Date billDate = parseBillTime(bill.billTime);
                 if (billDate != null) {
                     String dateKey = sdf.format(billDate);
+                    
+                    if (!dailyIncome.containsKey(dateKey) && !dailyExpense.containsKey(dateKey)) {
+                        dateLabels.add(dateKey);
+                    }
 
                     if (getBillCategoryById(bill.billTypeId) == 2) { // 收入
                         dailyIncome.merge(dateKey, bill.billMoney, Double::sum);
@@ -270,20 +278,24 @@ public class BillReportFragmentViewModel extends BaseViewModel<DemoRepository> {
             }
         }
 
+        // 对日期标签排序
+        java.util.Collections.sort(dateLabels);
+
         // 转换为图表数据点
         List<Entry> incomeEntries = new ArrayList<>();
         List<Entry> expenseEntries = new ArrayList<>();
 
-        int index = 0;
-        for (Map.Entry<String, Double> entry : dailyIncome.entrySet()) {
-            incomeEntries.add(new Entry(index, entry.getValue().floatValue()));
-            index++;
-        }
-
-        index = 0;
-        for (Map.Entry<String, Double> entry : dailyExpense.entrySet()) {
-            expenseEntries.add(new Entry(index, entry.getValue().floatValue()));
-            index++;
+        for (int i = 0; i < dateLabels.size(); i++) {
+            String date = dateLabels.get(i);
+            Double incomeValue = dailyIncome.get(date);
+            Double expenseValue = dailyExpense.get(date);
+            
+            if (incomeValue != null) {
+                incomeEntries.add(new Entry(i, incomeValue.floatValue()));
+            }
+            if (expenseValue != null) {
+                expenseEntries.add(new Entry(i, expenseValue.floatValue()));
+            }
         }
 
         // 创建数据集
@@ -309,6 +321,9 @@ public class BillReportFragmentViewModel extends BaseViewModel<DemoRepository> {
 
         LineData lineData = new LineData(dataSets);
         lineChartData.setValue(lineData);
+        
+        // 发送 X 轴标签
+        xAxisLabels.setValue(dateLabels);
     }
 
     /**

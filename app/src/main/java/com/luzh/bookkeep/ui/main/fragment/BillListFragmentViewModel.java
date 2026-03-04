@@ -14,6 +14,7 @@ import com.luzh.bookkeep.BR;
 import com.luzh.bookkeep.R;
 import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.data.db.BillRepository;
+import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
 import com.luzh.bookkeep.entity.DemoEntity;
 import com.luzh.bookkeep.ui.addaccount.AccountAddActivity;
@@ -37,6 +38,7 @@ import me.luzh.mvvmhabit.base.BaseViewModel;
 import me.luzh.mvvmhabit.base.MultiItemViewModel;
 import me.luzh.mvvmhabit.binding.command.BindingAction;
 import me.luzh.mvvmhabit.binding.command.BindingCommand;
+import me.luzh.mvvmhabit.utils.StringUtils;
 import me.tatarka.bindingcollectionadapter2.ItemBinding;
 import me.tatarka.bindingcollectionadapter2.OnItemBind;
 
@@ -320,19 +322,25 @@ public int currentFilterType = 0; // 0-全部, 1-今日, 2-本周, 3-本月
 
             // 然后为每个账单创建子项
             for (BillListEntity bill : dailyBills) {
+                BillClassTypeEntity billCategory = getBillCategory(bill.billTypeId);
+                int billCategoryById = getBillCategoryById(bill.billTypeId);
                 BillListItemRecycleItemViewModel subItem = new BillListItemRecycleItemViewModel(this);
                 subItem.billMoney.set(decimalFormat.format(bill.billMoney));
                 subItem.distance.set(bill.remark != null ? bill.remark : "");
-                subItem.imgBillPhotoUrl.set(bill.billPhoto != null ? bill.billPhoto : "");
-                subItem.billType.set(getBillCategory(bill.billTypeId));
+                subItem.imgBillPhotoUrl.set(bill.billPhoto != null ? bill.billPhoto : bill.billPhotoLocal != null ? bill.billPhotoLocal : "" );
+                if(StringUtils.isEmpty(subItem.imgBillPhotoUrl.get())){
+                    subItem.imgBillPhotoUrl.set("http://pics.jjsos.cn/" + billCategory.billIcon);
+                }
+                subItem.billClassTypeEntityObservableField.set(billCategory);
+                subItem.billNote.set(billCategory.billClassName + "-" + billCategory.billName);
                 subItem.billTime.set(bill.billTime);
-                subItem.billTypeId = getBillCategoryById(bill.billTypeId);
+                subItem.billTypeId = billCategoryById;
 
                 headerItem.observableList.add(subItem);
 
-                if (getBillCategoryById(bill.billTypeId) == 2) { // 收入
+                if (billCategoryById == 2) { // 收入
                     dayIncome += bill.billMoney;
-                } else if (getBillCategoryById(bill.billTypeId) == 1) { // 支出
+                } else if (billCategoryById == 1) { // 支出
                     dayExpense += bill.billMoney;
                 }
             }
@@ -350,8 +358,8 @@ public int currentFilterType = 0; // 0-全部, 1-今日, 2-本周, 3-本月
         return billRepository.getCillClassTypeByTypeId(billTypeId);
     }
 
-    private String getBillCategory(int billTypeId) {
-        return billRepository.getCillClassTypeById(billTypeId);
+    private BillClassTypeEntity getBillCategory(int billTypeId) {
+        return billRepository.getBillClassTypeById(billTypeId);
     }
 
     /**
