@@ -168,13 +168,7 @@ public class BillRepository {
         // 如果没有在线用户，返回默认值或抛出异常
         return "0";
     }
-    public AccountEntity getFirstAccountByType(String type) {
-        List<AccountEntity> accounts = db.accountDao().getByType(type);
-        if (accounts != null && !accounts.isEmpty()) {
-            return accounts.get(0);
-        }
-        return db.accountDao().getFirstAccountByType(type);
-    }
+
 
     /**
      * 更新账户余额并创建交易记录
@@ -299,5 +293,33 @@ public class BillRepository {
                 break; // 只设置第一个找到的账户为默认
             }
         }
+    }
+
+
+    public AccountEntity getDefaultAccount(String userId) {
+        return db.accountDao().getDefaultAccount(userId);
+    }
+
+    public AccountEntity getFirstAccountByType(String type) {
+        return db.accountDao().getFirstAccountByType(type);
+    }
+
+
+
+
+
+    /**
+     * 删除账单并恢复账户余额
+     */
+    public void deleteBillWithBalanceRestore(BillListEntity bill) {
+        if (bill.accountId != null) {
+            restoreAccountBalance(bill);
+        }
+        db.billListDao().delete(bill.id);
+    }
+
+
+    public List<AccountTransactionEntity> getAccountTransactionsAll() {
+        return db.accountTransactionDao().getAll();
     }
 }

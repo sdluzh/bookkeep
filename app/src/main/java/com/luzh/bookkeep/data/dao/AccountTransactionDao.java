@@ -22,5 +22,8 @@ public interface AccountTransactionDao {
 
     @Query("DELETE FROM account_transaction WHERE id = :id")
     void deleteById(int id);
+
+    @Query("SELECT * FROM account_transaction ORDER BY create_time DESC")
+    List<AccountTransactionEntity> getAll();
 }
 

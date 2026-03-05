@@ -43,6 +43,8 @@
             tools:ignore="Instantiatable" />
         <activity android:name="com.luzh.bookkeep.ui.account.AccountEditActivity"
             tools:ignore="Instantiatable" />
+        <activity android:name="com.luzh.bookkeep.ui.account.transaction.TransactionActivity"
+            tools:ignore="Instantiatable" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

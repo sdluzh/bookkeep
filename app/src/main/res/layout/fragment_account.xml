@@ -73,7 +73,8 @@
                                 android:text="@{viewModel.totalAssets}"
                                 android:textColor="@color/text_primary"
                                 android:textSize="28sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                binding:onClickCommand="@{viewModel.transactionOnClickCommand}"/>
 
                             <TextView
                                 android:id="@+id/tvAssetCount"

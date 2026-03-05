@@ -265,6 +265,7 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
             ToastUtils.showShort("请选择分类！");
             return;
         }
+        
         BillBook billBook = billRepository.getBookNameByName("默认账本");
 
         if (billBook == null) {
@@ -272,23 +273,34 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
             return;
         }
 
-        // 如果是收入账单且没有填写账户，默认选择"其他账户"中的第一个
+        // 优化账户选择逻辑：优先使用用户选择的，其次使用默认账户
         Integer accountId = null;
-        if (mBillClassTypeEntity != null && mBillClassTypeEntity.billClassType.equals("收入")) {
-            // 如果用户手动选择了账户，使用手动选择的；否则使用默认账户
-            if (itemViewModel.selectedAccount != null) {
-                accountId = itemViewModel.selectedAccount.id;
-            } else {
-                AccountEntity defaultAccount = billRepository.getFirstAccountByType("其他");
+        
+        // 1. 如果用户手动选择了账户，使用手动选择的
+        if (itemViewModel.selectedAccount != null) {
+            accountId = itemViewModel.selectedAccount.id;
+        } else {
+            // 2. 否则根据账单类型选择账户
+            if (mBillClassTypeEntity.billClassType.equals("收入")) {
+                // 收入账单：优先使用默认账户，没有则使用"其他"类型的第一个
+                AccountEntity defaultAccount = billRepository.getDefaultAccount(billBook.userId);
+                if (defaultAccount == null) {
+                    defaultAccount = billRepository.getFirstAccountByType("其他");
+                }
+                if (defaultAccount != null) {
+                    accountId = defaultAccount.id;
+                    itemViewModel.selectedAccount = defaultAccount;
+                    itemViewModel.addBillAccount.set(defaultAccount.accountName);
+                }
+            } else if (mBillClassTypeEntity.billClassType.equals("支出")) {
+                // 支出账单：优先使用默认账户
+                AccountEntity defaultAccount = billRepository.getDefaultAccount(billBook.userId);
                 if (defaultAccount != null) {
                     accountId = defaultAccount.id;
                     itemViewModel.selectedAccount = defaultAccount;
                     itemViewModel.addBillAccount.set(defaultAccount.accountName);
                 }
             }
-        } else if (itemViewModel.selectedAccount != null) {
-            // 支出账单，如果选择了账户
-            accountId = itemViewModel.selectedAccount.id;
         }
 
         BillListEntity billListEntity = new BillListEntity(
@@ -309,7 +321,8 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
                 "");
 
         billRepository.addBill(billListEntity);
-
+        
+        ToastUtils.showShort("保存成功！");
     }
 
     public void qiNiuGet(File file, int code, Uri uri, String luzh) {
@@ -382,7 +395,7 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
                                     }
                                 }, null));
                             }
-                        }catch (Exception e){
+                       }catch (Exception e){
                             e.printStackTrace();
                         }
 

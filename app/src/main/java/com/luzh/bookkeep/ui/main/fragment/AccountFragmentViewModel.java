@@ -15,11 +15,9 @@ import com.luzh.bookkeep.R;
 import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.data.db.BillRepository;
 import com.luzh.bookkeep.entity.AccountEntity;
-import com.luzh.bookkeep.entity.AccountTransactionEntity;
 import com.luzh.bookkeep.ui.account.AccountEditActivity;
-import com.luzh.bookkeep.ui.account.AccountEditViewModel;
+import com.luzh.bookkeep.ui.account.transaction.TransactionActivity;
 import com.luzh.bookkeep.ui.main.adapter.AccountListRecycleViewModel;
-import com.luzh.bookkeep.ui.main.adapter.BillListRecycleItemViewModel;
 
 import java.io.Serializable;
 import java.text.DecimalFormat;
@@ -28,7 +26,6 @@ import java.util.List;
 import me.luzh.mvvmhabit.base.BaseViewModel;
 import me.luzh.mvvmhabit.binding.command.BindingAction;
 import me.luzh.mvvmhabit.binding.command.BindingCommand;
-import me.luzh.mvvmhabit.bus.event.SingleLiveEvent;
 import me.tatarka.bindingcollectionadapter2.ItemBinding;
 import me.tatarka.bindingcollectionadapter2.OnItemBind;
 
@@ -51,7 +48,6 @@ public class AccountFragmentViewModel extends BaseViewModel<DemoRepository> {
     public ObservableField<String> otherAssets = new ObservableField<>("¥0.00");
 
 
-    public SingleLiveEvent<List<AccountTransactionEntity>> transactionList = new SingleLiveEvent<>();
 
 
     //给RecyclerView添加ObservableList
@@ -124,20 +120,14 @@ public class AccountFragmentViewModel extends BaseViewModel<DemoRepository> {
         }
     }
 
-    /**
-     * 获取账户交易记录
-     */
-    public void loadAccountTransactions(int accountId) {
-        try {
-            List<AccountTransactionEntity> transactions = billRepository.getAccountTransactionsByAccountId(accountId);
-            transactionList.setValue(transactions);
-        } catch (Exception e) {
-            e.printStackTrace();
-            Log.e("Account", "加载交易记录失败：" + e.getMessage());
+
+
+    public BindingCommand transactionOnClickCommand = new BindingCommand(new BindingAction() {
+        @Override
+        public void call() {
+            startActivity(TransactionActivity.class);
         }
-    }
-
-
+    });
 
     public BindingCommand refreshCommand = new BindingCommand(new BindingAction() {
         @Override

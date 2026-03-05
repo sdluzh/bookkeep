@@ -36,6 +36,7 @@ import me.luzh.mvvmhabit.base.BaseViewModel;
 import me.luzh.mvvmhabit.binding.command.BindingAction;
 import me.luzh.mvvmhabit.binding.command.BindingCommand;
 import me.luzh.mvvmhabit.utils.StringUtils;
+import me.luzh.mvvmhabit.utils.ToastUtils;
 import me.tatarka.bindingcollectionadapter2.ItemBinding;
 import me.tatarka.bindingcollectionadapter2.OnItemBind;
 
@@ -52,6 +53,7 @@ public class BillListFragmentViewModel extends BaseViewModel<DemoRepository> {
     public ObservableField<String> billListExpense =  new ObservableField<>("0");//本月支出
     public ObservableField<String> billListIncome =  new ObservableField<>("0");//本月收入
     public ObservableField<String> billListBalance =  new ObservableField<>("0");//账户余额
+    public ObservableField<Boolean> empty =  new ObservableField<>(false);//
 
     public Context mContext;
 
@@ -299,6 +301,9 @@ public int currentFilterType = 0; // 0-全部, 1-今日, 2-本周, 3-本月
                         .sorted((e1, e2) -> e2.getKey().compareTo(e1.getKey()))
                         .collect(Collectors.toList());
 
+
+        empty.set(sortedEntries.size() <= 0);
+
         for (Map.Entry<String, List<BillListEntity>> entry : sortedEntries) {
             String date = entry.getKey();
             List<BillListEntity> dailyBills = entry.getValue();
@@ -347,7 +352,6 @@ public int currentFilterType = 0; // 0-全部, 1-今日, 2-本周, 3-本月
             observableList.add(headerItem);
         }
     }
-
 
 
 
