@@ -136,7 +136,7 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
             Log.d("TAG", "onPageSelected: " + index);
             itemViewModel = items.get(index);
             databaseClass(itemPageTitleList.get(index));
-            itemViewModel.addBillClass.set(index == 0 ? "伙食费" : "工资");
+            itemViewModel.addBillClass.set(index == 0 ? "伙食费" : index == 1 ? "工资" : "现金");
         }
     });
 
@@ -208,8 +208,11 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand saveOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            AccountBook();
-            finish();
+            int i = AccountBook();
+            if (i == 1) {
+                finish();
+            }
+
         }
     });
 
@@ -231,8 +234,10 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
         @Override
         public void call() {
 
-            AccountBook();
-            finish();
+            int i = AccountBook();
+            if (i == 1) {
+                finish();
+            }
 
         }
     });
@@ -241,14 +246,14 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
 
 
 
-    private void AccountBook() {
+    private int AccountBook() {
         String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
 
         String billMoney = itemViewModel.billMoney.get();
 
         if (TextUtils.isEmpty(billMoney)) {
             ToastUtils.showShort("请输入金额！");
-            return;
+            return 0;
         }
 
         String classType = itemViewModel.addBillClass.get();
@@ -263,14 +268,14 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
 
         if (mBillClassTypeEntity == null) {
             ToastUtils.showShort("请选择分类！");
-            return;
+            return 0;
         }
         
         BillBook billBook = billRepository.getBookNameByName("默认账本");
 
         if (billBook == null) {
             ToastUtils.showShort("未找到默认账本！");
-            return;
+            return 0;
         }
 
         // 优化账户选择逻辑：优先使用用户选择的，其次使用默认账户
@@ -323,6 +328,7 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
         billRepository.addBill(billListEntity);
         
         ToastUtils.showShort("保存成功！");
+        return 1;
     }
 
     public void qiNiuGet(File file, int code, Uri uri, String luzh) {

@@ -23,67 +23,53 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@mipmap/back"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="15dp"
-                    binding:onClickCommand="@{viewModel.backOnClickCommand}"/>
+            <!-- 统一标题栏 -->
+            <androidx.appcompat.widget.Toolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="@color/colorPrimary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="horizontal"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:layout_weight="1">
+                    android:gravity="center_vertical">
 
+                    <!-- 返回按钮 -->
+                    <ImageButton
+                        android:id="@+id/btnBack"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@mipmap/icon_left"
+                        android:contentDescription="返回"
+                        binding:onClickCommand="@{viewModel.backOnClickCommand}"/>
+
+                    <!-- 标题 -->
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="记一笔"
+                        android:textColor="@color/white"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <!-- 保存按钮 -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@{viewModel.addTitle}"
-                        android:textColor="@android:color/black"
-                        android:layout_marginLeft="10dp"
-                        android:textSize="18sp"
-                        android:layout_gravity="center"
-                        android:gravity="center" />
-
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@mipmap/icon_add_pull_down"
-                        android:layout_marginLeft="5dp"
-                        android:layout_marginTop="3dp"
-                        android:layout_gravity="center"
-                        android:gravity="center" />
-
+                        android:layout_marginEnd="16dp"
+                        android:text="完成"
+                        android:textColor="@color/white"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        binding:onClickCommand="@{viewModel.saveOnClickCommand}" />
                 </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_complete"
-                    android:paddingHorizontal="10dp"
-                    android:layout_gravity="center"
-                    android:layout_marginHorizontal="10dp"
-                    android:paddingVertical="6dp"
-                    binding:onClickCommand="@{viewModel.saveOnClickCommand}">
-
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@mipmap/icon_add_complete"
-                        />
-
-                </LinearLayout>
-
-            </LinearLayout>
+            </androidx.appcompat.widget.Toolbar>
 
             <View
                 android:layout_width="match_parent"

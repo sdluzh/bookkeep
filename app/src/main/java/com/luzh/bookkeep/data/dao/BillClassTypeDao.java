@@ -31,7 +31,7 @@ public interface BillClassTypeDao {
     @Query("SELECT * FROM bill_class_type WHERE bill_class_type = :type ORDER BY soft ASC")
     List<BillClassTypeEntity> loadAllCategoryByType(String type);
 
-    @Query("SELECT * FROM bill_class_type WHERE bill_class_name = :classType")
+    @Query("SELECT * FROM bill_class_type WHERE bill_name = :classType")
     BillClassTypeEntity getCillClassTypeByName(String classType);
 
     @Query("SELECT bill_class_name FROM bill_class_type WHERE id = :billTypeId")
