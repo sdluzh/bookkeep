@@ -43,6 +43,7 @@ public class BillListFragment extends BaseFragment<FragmentBillListBinding,BillL
         viewModel.getDate(true,viewModel.dateInt);
         initTabLayout();
         viewModel.initDB();
+        initSwipeRefresh();
     }
 
     @Override
@@ -51,9 +52,24 @@ public class BillListFragment extends BaseFragment<FragmentBillListBinding,BillL
 //        viewModel.databaseClass();
     }
 
+    /**
+     * 初始化下拉刷新
+     */
+    private void initSwipeRefresh() {
+        binding.swipeRefresh.setColorSchemeResources(
+                R.color.colorPrimary,
+                R.color.colorAccent,
+                R.color.colorPrimaryDark
+        );
+        
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            viewModel.refreshData();
+            binding.swipeRefresh.setRefreshing(false);
+        });
+    }
 
     /**
-     * 初始化TabLayout
+     * 初始化 TabLayout
      */
     private void initTabLayout() {
         binding.tabFilter.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
@@ -87,7 +103,7 @@ public class BillListFragment extends BaseFragment<FragmentBillListBinding,BillL
 
             @Override
             public void onTabReselected(TabLayout.Tab tab) {
-                // 重新加载当前Tab的数据
+                // 重新加载当前 Tab 的数据
                 onTabSelected(tab);
             }
         });

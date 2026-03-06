@@ -123,18 +123,22 @@ public class BillReportFragmentViewModel extends BaseViewModel<DemoRepository> {
             List<BillListEntity> allBills = billRepository.getBills();
             List<BillListEntity> filteredBills = filterBillsByTime(allBills);
 
-            Log.d("BillReport", "所有账单: " + allBills.size());
-            Log.d("BillReport", "筛选后的账单: " + filteredBills.size());
+            Log.d("BillReport", "所有账单：" + allBills.size());
+            Log.d("BillReport", "筛选后的账单：" + filteredBills.size());
 
             calculateTotalStatistics(filteredBills);
             generateLineChartData(filteredBills);
             generatePieChartData(filteredBills);
 
             isLoading.set(false);
+            
+
         } catch (Exception e) {
             e.printStackTrace();
             isLoading.set(false);
-            Log.e("BillReport", "加载数据失败: " + e.getMessage());
+            Log.e("BillReport", "加载数据失败：" + e.getMessage());
+            
+
         }
     }
 

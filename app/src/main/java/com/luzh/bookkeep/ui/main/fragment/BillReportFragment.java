@@ -73,8 +73,25 @@ public class BillReportFragment extends BaseFragment<FragmentBillReportBinding,B
         setupTabLayout();
         setupSpinners();
         setupDataObservers();
+        initSwipeRefresh();
     }
 
+    /**
+     * 初始化下拉刷新
+     */
+    private void initSwipeRefresh() {
+        binding.swipeRefresh.setColorSchemeResources(
+                R.color.colorPrimary,
+                R.color.colorAccent,
+                R.color.colorPrimaryDark
+        );
+        
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            refresh();
+            binding.swipeRefresh.setRefreshing(false);
+
+        });
+    }
 
     /**
      * 设置数据观察者
