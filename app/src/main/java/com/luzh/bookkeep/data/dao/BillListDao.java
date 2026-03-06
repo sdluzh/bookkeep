@@ -21,4 +21,8 @@ public interface BillListDao {
 
     @Query("DELETE FROM bill_list WHERE id = :id")
     void delete(Integer id);
+
+
+    @Query("UPDATE bill_list SET bill_type_id = :billTypeId, bill_list_id = :billListId, bill_time = :billTime, bill_book_id = :billBookId, bill_account_id = :accountId, bill_photo = :billPhoto, bill_photo_local = :billPhotoLocal, user_id = :userId, app_id = :appId, createtime = :createTime, updatetime = :updateTime, is_del = :isDel, is_update = :isUpdate, bill_money = :billMoney, remark = :remark WHERE id = :id")
+    void update(int billTypeId, int billListId, String billTime, Integer billBookId, Integer id, Integer accountId, String billPhoto, String billPhotoLocal, String userId, String appId, String createTime, String updateTime, String isDel, String isUpdate, double billMoney, String remark);
 }

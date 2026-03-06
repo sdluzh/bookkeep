@@ -322,4 +322,29 @@ public class BillRepository {
     public List<AccountTransactionEntity> getAccountTransactionsAll() {
         return db.accountTransactionDao().getAll();
     }
+
+    public AccountEntity getAccountById(Integer accountId) {
+        return db.accountDao().getById(accountId);
+    }
+
+    public void updateBill(BillListEntity originalBill) {
+        db.billListDao().update(
+                originalBill.billTypeId,
+                originalBill.billListId,
+                originalBill.billTime,
+                originalBill.billBookId,
+                originalBill.id,
+                originalBill.accountId,
+                originalBill.billPhoto,
+                originalBill.billPhotoLocal,
+                originalBill.userId,
+                originalBill.appId,
+                originalBill.createTime,
+                originalBill.updateTime,
+                originalBill.isDel,
+                originalBill.isUpdate,
+                originalBill.billMoney,
+                originalBill.remark != null ? originalBill.remark : ""
+        );
+    }
 }

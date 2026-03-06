@@ -7,6 +7,7 @@ import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.ui.account.AccountEditViewModel;
 import com.luzh.bookkeep.ui.account.transaction.TransactionViewModel;
 import com.luzh.bookkeep.ui.addbill.BillAddViewModel;
+import com.luzh.bookkeep.ui.editbill.BillEditViewModel;
 import com.luzh.bookkeep.ui.login.LoginViewModel;
 import com.luzh.bookkeep.ui.main.MainViewModel;
 import com.luzh.bookkeep.ui.main.fragment.AccountFragmentViewModel;
@@ -79,6 +80,8 @@ public class AppViewModelFactory extends ViewModelProvider.NewInstanceFactory {
             return (T) new CategoryEditViewModel(mApplication, mRepository);
         } else if (modelClass.isAssignableFrom(TransactionViewModel.class)) {
             return (T) new TransactionViewModel(mApplication, mRepository);
+        } else if (modelClass.isAssignableFrom(BillEditViewModel.class)) {
+            return (T) new BillEditViewModel(mApplication, mRepository);
         }
 
         throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass.getName());

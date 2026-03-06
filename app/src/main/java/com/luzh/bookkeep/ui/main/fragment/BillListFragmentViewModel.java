@@ -2,6 +2,7 @@ package com.luzh.bookkeep.ui.main.fragment;
 
 import android.app.Application;
 import android.content.Context;
+import android.os.Bundle;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -17,11 +18,13 @@ import com.luzh.bookkeep.data.db.BillRepository;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
 import com.luzh.bookkeep.ui.addbill.BillAddActivity;
+import com.luzh.bookkeep.ui.editbill.BillEditActivity;
 import com.luzh.bookkeep.ui.main.adapter.BillListItemRecycleItemViewModel;
 import com.luzh.bookkeep.ui.main.adapter.BillListRecycleItemViewModel;
 import com.luzh.bookkeep.utils.DateUtils;
 import com.luzh.bookkeep.utils.PublicParms;
 
+import java.io.Serializable;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -338,6 +341,8 @@ public int currentFilterType = 0; // 0-全部, 1-今日, 2-本周, 3-本月
                 subItem.billTime.set(bill.billTime);
                 subItem.billTypeId = billCategoryById;
 
+                subItem.setBillListEntity(bill);
+
                 headerItem.observableList.add(subItem);
 
                 if (billCategoryById == 2) { // 收入
@@ -401,5 +406,29 @@ public int currentFilterType = 0; // 0-全部, 1-今日, 2-本周, 3-本月
         loadBillsByFilter(currentFilterType);
     }
 
+
+    public void editActivity(BillListEntity billListEntity) {
+        Bundle bundle = new Bundle();
+        bundle.putSerializable("extra_bill_entity", (Serializable) billListEntity);
+        startActivity(BillEditActivity.class, bundle);
+    }
+
+    /**
+     * 删除单个账单（供外部调用）
+     */
+    public void deleteBill(BillListEntity bill) {
+        try {
+            // 使用新的删除方法，会自动恢复账户余额
+            billRepository.deleteBillWithBalanceRestore(bill);
+
+            // 重新加载数据
+            loadBillsByFilter(currentFilterType);
+
+            ToastUtils.showShort("删除成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            ToastUtils.showShort("删除失败：" + e.getMessage());
+        }
+    }
 
 }
