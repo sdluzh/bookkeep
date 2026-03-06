@@ -12,6 +12,7 @@ import androidx.databinding.ObservableField;
 import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.data.db.BillRepository;
 import com.luzh.bookkeep.entity.AccountEntity;
+import com.luzh.bookkeep.entity.AccountTransactionEntity;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
 import com.luzh.bookkeep.javabean.ClassTypeBean;
@@ -51,6 +52,7 @@ public class BillEditViewModel extends BaseViewModel<DemoRepository> {
     public boolean isEditMode = false;
 
     private Calendar selectedDateTime = Calendar.getInstance();
+    private SimpleDateFormat billTimeFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA);
 
     public AccountEntity selectedAccount;
     public BillClassTypeEntity mBillClassTypeEntity;
@@ -180,19 +182,179 @@ public class BillEditViewModel extends BaseViewModel<DemoRepository> {
      */
     private void updateBill() {
         try {
-            originalBill.billMoney = Double.parseDouble(billMoney.get());
-            originalBill.remark = billRemark.get().trim();
+            boolean hasChanges = false;
+            boolean accountChanged = false;
+            boolean moneyChanged = false;
+            
+            // 获取原始账单的分类类型
+            int originalBillType = billRepository.getCillClassTypeByTypeId(originalBill.billTypeId);
+            
+            // 检查金额是否改变
+            double newMoney = Double.parseDouble(billMoney.get());
+            if (originalBill.billMoney != newMoney) {
+                moneyChanged = true;
+                hasChanges = true;
+            }
+            
+            // 检查账户是否改变
+            if (selectedAccount != null) {
+                if (originalBill.accountId == null || !originalBill.accountId.equals(selectedAccount.id)) {
+                    accountChanged = true;
+                    hasChanges = true;
+                }
+            } else if (originalBill.accountId != null) {
+                accountChanged = true;
+                hasChanges = true;
+            }
+            
+            // 检查分类类型是否改变（收入/支出）
+            boolean typeChanged = false;
+            if (mBillClassTypeEntity != null) {
+                int newType = mBillClassTypeEntity.billClassType.equals("支出") ? 
+                              BillClassTypeEntity.TYPE_EXPENSE : BillClassTypeEntity.TYPE_INCOME;
+                if (originalBillType != newType) {
+                    typeChanged = true;
+                    hasChanges = true;
+                }
+            }
+            
+            // 检查备注是否改变
+            String newRemark = billRemark.get().trim();
+            if ((originalBill.remark == null && newRemark != null && !newRemark.isEmpty()) ||
+                (originalBill.remark != null && !originalBill.remark.equals(newRemark))) {
+                hasChanges = true;
+            }
+            
+            // 检查时间是否改变
+            String newTime = billTime.get();
+            boolean timeChanged = false;
+            if (newTime != null && !newTime.isEmpty() && 
+                (originalBill.billTime == null || !originalBill.billTime.equals(newTime))) {
+                timeChanged = true;
+                hasChanges = true;
+            }
+            
+            // 如果没有变化，直接返回
+            if (!hasChanges) {
+                ToastUtils.showShort("数据没有变化");
+                finish();
+                return;
+            }
+            
+            // 如果账户或类型改变，需要先处理原账户的余额和交易记录
+            if ((accountChanged || typeChanged || moneyChanged) && originalBill.accountId != null) {
+                // 从原账户恢复余额并删除交易记录
+                restoreOriginalAccountBalance(originalBill);
+            }
+            
+            // 更新账单基本数据
+            originalBill.billMoney = newMoney;
+            originalBill.remark = newRemark;
             originalBill.updateTime = dateFormat.format(new Date());
-
-
+            
+            // 更新日期时间为用户选择的时间
+            if (timeChanged && newTime != null && !newTime.isEmpty()) {
+                originalBill.billTime = newTime;
+            }
+            
+            // 如果选择了新账户，更新账户 ID
+            if (selectedAccount != null && accountChanged) {
+                originalBill.accountId = selectedAccount.id;
+            }
+            
+            // 如果选择了新分类，更新分类 ID
+            if (mBillClassTypeEntity != null) {
+                originalBill.billTypeId = mBillClassTypeEntity.id;
+            }
+            
+            // 更新账单记录
             billRepository.updateBill(originalBill);
-
+            
+            // 如果有账户，更新新账户的余额并创建交易记录
+            if (originalBill.accountId != null && (accountChanged || typeChanged || moneyChanged)) {
+                updateAccountBalanceAndCreateTransaction(originalBill);
+            }
+            
             ToastUtils.showShort("更新成功");
             finish();
         } catch (Exception e) {
             e.printStackTrace();
             ToastUtils.showShort("更新失败：" + e.getMessage());
         }
+    }
+
+    /**
+     * 恢复原账户余额（用于修改账户时）
+     */
+    private void restoreOriginalAccountBalance(BillListEntity bill) {
+        AccountEntity account = billRepository.getAccountById(bill.accountId);
+        if (account == null) {
+            return;
+        }
+
+        int billType = billRepository.getCillClassTypeByTypeId(bill.billTypeId);
+        double currentBalance = account.accountBalance;
+        double newBalance = currentBalance;
+
+        // 反向操作恢复余额
+        if (billType == BillClassTypeEntity.TYPE_INCOME) { // 收入，删除时减少
+            newBalance = currentBalance - bill.billMoney;
+        } else if (billType == BillClassTypeEntity.TYPE_EXPENSE) { // 支出，删除时增加
+            newBalance = currentBalance + bill.billMoney;
+        }
+
+        // 更新账户余额
+        account.accountBalance = newBalance;
+        billRepository.updateAccount(account);
+
+        // 删除对应的交易记录
+        AccountTransactionEntity transaction = billRepository.getAccountTransactionByBillId(bill.id);
+        if (transaction != null) {
+            billRepository.deleteAccountTransactionById(transaction.id);
+        }
+    }
+
+    /**
+     * 更新账户余额并创建交易记录（用于修改账单时）
+     */
+    private void updateAccountBalanceAndCreateTransaction(BillListEntity bill) {
+        AccountEntity account = billRepository.getAccountById(bill.accountId);
+        if (account == null) {
+            return;
+        }
+
+        int billType = billRepository.getCillClassTypeByTypeId(bill.billTypeId);
+        double currentBalance = account.accountBalance;
+        double newBalance = currentBalance;
+        String transactionType = "";
+
+        // 根据账单类型计算新余额
+        if (billType == BillClassTypeEntity.TYPE_INCOME) { // 收入
+            newBalance = currentBalance + bill.billMoney;
+            transactionType = "income";
+        } else if (billType == BillClassTypeEntity.TYPE_EXPENSE) { // 支出
+            newBalance = currentBalance - bill.billMoney;
+            transactionType = "expense";
+        }
+
+        // 更新账户余额
+        account.accountBalance = newBalance;
+        billRepository.updateAccount(account);
+
+        // 创建交易记录
+        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
+        AccountTransactionEntity transaction = new AccountTransactionEntity(
+                bill.accountId,
+                transactionType,
+                bill.billMoney,
+                currentBalance,
+                newBalance,
+                bill.id,
+                bill.remark,
+                bill.userId,
+                time
+        );
+        billRepository.addAccountTransaction(transaction);
     }
 
     /**

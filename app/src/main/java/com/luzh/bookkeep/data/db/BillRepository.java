@@ -347,4 +347,12 @@ public class BillRepository {
                 originalBill.remark != null ? originalBill.remark : ""
         );
     }
+
+    public AccountTransactionEntity getAccountTransactionByBillId(Integer id) {
+        return db.accountTransactionDao().getByBillId(id);
+    }
+
+    public void deleteAccountTransactionById(Integer id) {
+        db.accountTransactionDao().deleteById(id);
+    }
 }
