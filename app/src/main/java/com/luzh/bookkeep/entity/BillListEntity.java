@@ -120,5 +120,25 @@ public class BillListEntity implements Serializable {
         this.updateTime = updateTime;
     }
 
-
+    @Override
+    public String toString() {
+        return "BillListEntity{" +
+                "id=" + id +
+                ", billTime='" + billTime + '\'' +
+                ", billListId=" + billListId +
+                ", billTypeId=" + billTypeId +
+                ", billMoney=" + billMoney +
+                ", billBookId=" + billBookId +
+                ", accountId=" + accountId +
+                ", billPhoto='" + billPhoto + '\'' +
+                ", billPhotoLocal='" + billPhotoLocal + '\'' +
+                ", remark='" + remark + '\'' +
+                ", isDel='" + isDel + '\'' +
+                ", isUpdate='" + isUpdate + '\'' +
+                ", userId='" + userId + '\'' +
+                ", appId='" + appId + '\'' +
+                ", createTime='" + createTime + '\'' +
+                ", updateTime='" + updateTime + '\'' +
+                '}';
+    }
 }

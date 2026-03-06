@@ -34,6 +34,7 @@ public class BillEditActivity extends BaseActivity<ActivityBillEditBinding, Bill
         super.onCreate(savedInstanceState);
         // 强制竖屏
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        viewModel.initContext(this);
     }
 
     @Override

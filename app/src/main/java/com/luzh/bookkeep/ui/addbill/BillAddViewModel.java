@@ -135,7 +135,6 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
         public void call(Integer index) {
             Log.d("TAG", "onPageSelected: " + index);
             itemViewModel = items.get(index);
-            databaseClass(itemPageTitleList.get(index));
             itemViewModel.addBillClass.set(index == 0 ? "伙食费" : index == 1 ? "工资" : "现金");
         }
     });
@@ -184,7 +183,6 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
         }
 
         itemViewModel = items.get(0);
-        databaseClass(itemPageTitleList.get(0));
 
     }
 
@@ -452,15 +450,6 @@ public class BillAddViewModel extends BaseViewModel<DemoRepository> {
 
     }
 
-
-    public void databaseClass(String text){
-        try {
-//            billClassTypeEntityList = billRepository.loadAllCategory(text.equals("收入") ? BillClassTypeEntity.TYPE_EXPENSE : BillClassTypeEntity.TYPE_INCOME);
-        }catch (Exception e){
-            e.printStackTrace();
-        }
-
-    }
 
 
     public void showAccountAddClassDialog(String SortStr){

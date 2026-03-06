@@ -139,7 +139,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
-                            android:paddingVertical="12dp">
+                            android:paddingVertical="12dp"
+                            binding:onClickCommand="@{viewModel.categoryOnClickCommand}">
 
                             <TextView
                                 android:layout_width="0dp"
@@ -168,7 +169,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
-                            android:paddingVertical="12dp">
+                            android:paddingVertical="12dp"
+                            binding:onClickCommand="@{viewModel.timeOnClickCommand}">
 
                             <TextView
                                 android:layout_width="0dp"
@@ -197,7 +199,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
-                            android:paddingVertical="12dp">
+                            android:paddingVertical="12dp"
+                            binding:onClickCommand="@{viewModel.accountOnClickCommand}">
 
                             <TextView
                                 android:layout_width="0dp"
