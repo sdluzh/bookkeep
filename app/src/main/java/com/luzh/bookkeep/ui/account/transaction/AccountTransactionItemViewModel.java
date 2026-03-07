@@ -5,7 +5,9 @@ import android.text.TextUtils;
 
 import androidx.databinding.ObservableField;
 
+import com.luzh.bookkeep.entity.AccountEntity;
 import com.luzh.bookkeep.entity.AccountTransactionEntity;
+import com.luzh.bookkeep.entity.BillListEntity;
 
 import java.text.DecimalFormat;
 
@@ -18,6 +20,9 @@ public class AccountTransactionItemViewModel extends ItemViewModel<TransactionVi
     public ObservableField<String> balanceAfter = new ObservableField<>("");
     public ObservableField<String> remark = new ObservableField<>("");
     public ObservableField<String> createTime = new ObservableField<>("");
+    public ObservableField<String> accountName = new ObservableField<>("");
+    public ObservableField<String> billInfo = new ObservableField<>("");
+    public ObservableField<Boolean> hasBillInfo = new ObservableField<>(false);
 
     private AccountTransactionEntity transaction;
     private DecimalFormat decimalFormat = new DecimalFormat("0.00");
@@ -44,6 +49,64 @@ public class AccountTransactionItemViewModel extends ItemViewModel<TransactionVi
         balanceAfter.set("¥" + decimalFormat.format(transaction.balanceAfter));
         remark.set(TextUtils.isEmpty(transaction.remark) ? "-" : transaction.remark);
         createTime.set(transaction.createTime);
+        
+        // 加载账户信息
+        loadAccountName();
+        
+        // 加载关联的账单信息
+        loadBillInfo();
+    }
+    
+    /**
+     * 加载账户名称
+     */
+    private void loadAccountName() {
+        if (transaction.accountId != null && transaction.accountId > 0) {
+            try {
+                AccountEntity account = viewModel.getBillRepository().getAccountById(transaction.accountId);
+                if (account != null) {
+                    accountName.set(account.accountName);
+                } else {
+                    accountName.set("未知账户");
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                accountName.set("未知账户");
+            }
+        } else {
+            accountName.set("");
+        }
+    }
+    
+    /**
+     * 加载关联的账单信息
+     */
+    private void loadBillInfo() {
+        if (transaction.billId != null && transaction.billId > 0) {
+            try {
+                BillListEntity bill = viewModel.getBillRepository().getBillById(transaction.billId);
+                if (bill != null) {
+                    // 获取分类信息
+                    String categoryName = viewModel.getBillRepository().getCategoryNameById(bill.billTypeId);
+                    String categoryStr = !TextUtils.isEmpty(categoryName) ? categoryName : "未知分类";
+                    
+                    // 构建账单信息显示
+                    String info = categoryStr + " • ¥" + decimalFormat.format(bill.billMoney);
+                    billInfo.set(info);
+                    hasBillInfo.set(true);
+                } else {
+                    billInfo.set("");
+                    hasBillInfo.set(false);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                billInfo.set("");
+                hasBillInfo.set(false);
+            }
+        } else {
+            billInfo.set("");
+            hasBillInfo.set(false);
+        }
     }
 
     private String getTransactionTypeText(String type) {

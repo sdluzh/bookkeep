@@ -28,6 +28,7 @@ public class BillListItemRecycleItemViewModel extends MultiItemViewModel<BillLis
     public ObservableField<String> imgBillPhotoUrl = new ObservableField<>("");
     public ObservableField<String> billTime = new ObservableField<>("");
     public ObservableField<String> billNote = new ObservableField<>("");
+    public ObservableField<String> accountName = new ObservableField<>("");
     public ObservableField<BillClassTypeEntity> billClassTypeEntityObservableField = new ObservableField<>();
 //    public ObservableField<Integer> billTypeId = new ObservableField<>(0);
     private BillListEntity billListEntity;

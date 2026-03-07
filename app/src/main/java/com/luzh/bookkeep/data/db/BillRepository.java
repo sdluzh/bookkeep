@@ -355,4 +355,8 @@ public class BillRepository {
     public void deleteAccountTransactionById(Integer id) {
         db.accountTransactionDao().deleteById(id);
     }
+
+    public BillListEntity getBillById(Integer billId) {
+        return db.billListDao().getBillListById(billId);
+    }
 }

@@ -39,6 +39,10 @@ public class TransactionViewModel extends BaseViewModel<DemoRepository> {
 
     public UIChangeObservable uc = new UIChangeObservable();
 
+    public BillRepository getBillRepository() {
+        return billRepository;
+    }
+
 
     public static class UIChangeObservable {
         public SingleLiveEvent<Integer> shotEvent = new SingleLiveEvent<>();

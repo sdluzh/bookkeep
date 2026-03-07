@@ -15,6 +15,7 @@ import com.luzh.bookkeep.BR;
 import com.luzh.bookkeep.R;
 import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.data.db.BillRepository;
+import com.luzh.bookkeep.entity.AccountEntity;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
 import com.luzh.bookkeep.ui.addbill.BillAddActivity;
@@ -340,6 +341,18 @@ public int currentFilterType = 0; // 0-全部, 1-今日, 2-本周, 3-本月
                 subItem.billNote.set(billCategory.billClassName + "-" + billCategory.billName);
                 subItem.billTime.set(bill.billTime);
                 subItem.billTypeId = billCategoryById;
+                
+                // 加载账户信息
+                if (bill.accountId != null) {
+                    AccountEntity account = billRepository.getAccountById(bill.accountId);
+                    if (account != null) {
+                        subItem.accountName.set(account.accountName);
+                    } else {
+                        subItem.accountName.set("未知账户");
+                    }
+                } else {
+                    subItem.accountName.set("");
+                }
 
                 subItem.setBillListEntity(bill);
 
