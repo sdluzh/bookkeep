@@ -47,6 +47,16 @@
             tools:ignore="Instantiatable" />
         <activity android:name="com.luzh.bookkeep.ui.editbill.BillEditActivity"
             tools:ignore="Instantiatable" />
+        <activity android:name="com.luzh.bookkeep.ui.mi.notification.NotificationActivity"
+            tools:ignore="Instantiatable" />
+        <activity android:name="com.luzh.bookkeep.ui.mi.budget.BudgetActivity"
+            tools:ignore="Instantiatable" />
+        <activity android:name="com.luzh.bookkeep.ui.mi.reminder.ReminderActivity"
+            tools:ignore="Instantiatable" />
+        <activity android:name="com.luzh.bookkeep.ui.mi.setting.SettingActivity"
+            tools:ignore="Instantiatable" />
+        <activity android:name="com.luzh.bookkeep.ui.mi.user.UserCenterActivity"
+            tools:ignore="Instantiatable" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

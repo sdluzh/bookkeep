@@ -1,4 +1,4 @@
-package com.luzh.bookkeep.ui.mi.classmamagent.sort;
+package com.luzh.bookkeep.ui.mi.notification;
 
 import android.app.Application;
 
@@ -11,6 +11,7 @@ import com.luzh.bookkeep.R;
 import com.luzh.bookkeep.data.db.BillRepository;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.ui.mi.classmamagent.ClassManagentItemViewModel;
+import com.luzh.bookkeep.ui.mi.classmamagent.edit.CategoryEditActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +27,7 @@ import me.tatarka.bindingcollectionadapter2.ItemBinding;
  * Created by goldze on 2017/7/17.
  */
 
-public class CategorySortViewModel extends BaseViewModel {
+public class NotificationViewModel extends BaseViewModel {
 
     private int mType = -1;
 
@@ -40,19 +41,19 @@ public class CategorySortViewModel extends BaseViewModel {
     //使用LiveData
     public SingleLiveEvent<String> loadUrlEvent = new SingleLiveEvent<>();
 
-    public CategorySortViewModel(@NonNull Application application) {
+    public NotificationViewModel(@NonNull Application application) {
         super(application);
     }
-    public CategorySortViewModel(@NonNull Application application, BaseModel model) {
+    public NotificationViewModel(@NonNull Application application, BaseModel model) {
         super(application, model);
         billRepository = new BillRepository(getApplication());
         billClassTypeEntities = new ArrayList<>();
     }
 
 
-    public ObservableList<CategorySortItemViewModel> observableList = new ObservableArrayList<>();
+    public ObservableList<NotificationItemViewModel> observableList = new ObservableArrayList<>();
     //给RecyclerView添加ItemBinding
-    public ItemBinding<CategorySortItemViewModel> itemBinding = ItemBinding.of(BR.viewModel, R.layout.item_class_managent);
+    public ItemBinding<NotificationItemViewModel> itemBinding = ItemBinding.of(BR.viewModel, R.layout.item_notification);
 
 
 
@@ -66,25 +67,20 @@ public class CategorySortViewModel extends BaseViewModel {
     public BindingCommand addClassOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
+            startActivity(CategoryEditActivity.class);
         }
     });
 
-    private void refreshData() {
-        if (mType == BillClassTypeEntity.TYPE_EXPENSE || mType == BillClassTypeEntity.TYPE_INCOME) {
-            billClassTypeEntities = billRepository.loadAllCategory(mType);
 
-
-            for (int i = 0; i < billClassTypeEntities.size(); i++) {
-                CategorySortItemViewModel itemViewModel = new CategorySortItemViewModel(this, billClassTypeEntities.get(i));
-                observableList.add(itemViewModel);
-            }
+    public void initData() {
+        List<String> test = new ArrayList<>();
+        test.add("测试一");
+        test.add("测试二");
+        test.add("测试三");
+        for (String s : test) {
+            NotificationItemViewModel itemViewModel = new NotificationItemViewModel(this,s);
+            observableList.add(itemViewModel);
         }
     }
-
-
-
-
-
-
 
 }

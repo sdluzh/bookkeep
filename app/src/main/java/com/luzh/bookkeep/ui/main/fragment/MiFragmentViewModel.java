@@ -12,7 +12,12 @@ import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.data.db.BillRepository;
 import com.luzh.bookkeep.entity.UserEntity;
 import com.luzh.bookkeep.ui.login.LoginActivity;
+import com.luzh.bookkeep.ui.mi.budget.BudgetActivity;
 import com.luzh.bookkeep.ui.mi.classmamagent.ClassManagementActivity;
+import com.luzh.bookkeep.ui.mi.notification.NotificationActivity;
+import com.luzh.bookkeep.ui.mi.reminder.ReminderActivity;
+import com.luzh.bookkeep.ui.mi.setting.SettingActivity;
+import com.luzh.bookkeep.ui.mi.user.UserCenterActivity;
 
 import me.luzh.mvvmhabit.base.BaseViewModel;
 import me.luzh.mvvmhabit.binding.command.BindingAction;
@@ -61,8 +66,25 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
 
     // 加载缓存大小
     public void loadCacheSize() {
-        // TODO: 计算实际缓存大小
-        cacheSize.set("1.00MB");
+        try {
+            String size = calculateCacheSize();
+            cacheSize.set(size);
+        } catch (Exception e) {
+            cacheSize.set("0.00MB");
+        }
+    }
+    
+    private String calculateCacheSize() {
+        android.os.StatFs statFs = new android.os.StatFs(getApplication().getCacheDir().getPath());
+        long blockSize = statFs.getBlockSizeLong();
+        long totalBlocks = statFs.getBlockCountLong();
+        long availableBlocks = statFs.getAvailableBlocksLong();
+        
+        long usedBlocks = totalBlocks - availableBlocks;
+        long usedBytes = usedBlocks * blockSize;
+        
+        double mb = usedBytes / (1024.0 * 1024.0);
+        return String.format("%.2fMB", mb);
     }
 
     public BindingCommand gobackCommand = new BindingCommand(new BindingAction() {
@@ -86,8 +108,7 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand notificationOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            // TODO: 跳转到通知设置页面
-            // startActivity(NotificationSettingsActivity.class);
+             startActivity(NotificationActivity.class);
         }
     });
 
@@ -96,7 +117,7 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
         @Override
         public void call() {
             // TODO: 跳转到预算设置页面
-            // startActivity(BudgetSettingsActivity.class);
+             startActivity(BudgetActivity.class);
         }
     });
 
@@ -105,7 +126,7 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
         @Override
         public void call() {
             // TODO: 跳转到提醒设置页面
-            // startActivity(ReminderSettingsActivity.class);
+             startActivity(ReminderActivity.class);
         }
     });
 
@@ -132,7 +153,7 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
         @Override
         public void call() {
             // TODO: 跳转到系统设置页面
-            // startActivity(SystemSettingsActivity.class);
+             startActivity(SettingActivity.class);
         }
     });
 
@@ -158,8 +179,7 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand aboutOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            // TODO: 跳转到关于我们页面
-            // startActivity(AboutActivity.class);
+            showDialog("关于我们\n\n版本：1.0.0\n开发者：luzh\n一款简洁实用的记账本应用");
         }
     });
 
@@ -167,6 +187,7 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand feedbackOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
+            showDialog("意见反馈\n\n请发送邮件至：sdluzh@163.com");
             // TODO: 跳转到意见反馈页面
             // startActivity(FeedbackActivity.class);
         }
@@ -176,6 +197,7 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand privacyOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
+            showDialog("隐私政策\n\n我们重视您的隐私保护...\n（内容待完善）");
             // TODO: 跳转到隐私政策页面或显示 WebView
             // startActivity(PrivacyPolicyActivity.class);
         }
@@ -185,6 +207,7 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand agreementOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
+            showDialog("用户协议\n\n欢迎使用记账本应用...\n（内容待完善）");
             // TODO: 跳转到用户协议页面或显示 WebView
             // startActivity(UserAgreementActivity.class);
         }
@@ -194,8 +217,7 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand editUserOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            // TODO: 跳转到编辑用户信息页面
-            // startActivity(EditUserInfoActivity.class);
+             startActivity(UserCenterActivity.class);
         }
     });
 
@@ -203,7 +225,6 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     private void checkUpdate() {
         // TODO: 实现检查更新的逻辑
         showDialog("正在检查更新...");
-        dismissDialog();
     }
 
     // 清除缓存逻辑

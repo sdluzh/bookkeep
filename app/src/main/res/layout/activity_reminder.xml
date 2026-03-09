@@ -6,16 +6,14 @@
 
         <import type="android.view.View" />
 
-        <import type="com.luzh.bookkeep.ui.mi.classmamagent.sort.CategorySortViewModel" />
+        <import type="com.luzh.bookkeep.ui.mi.reminder.ReminderViewModel" />
 
 
         <variable
             name="viewModel"
-            type="CategorySortViewModel" />
+            type="ReminderViewModel" />
 
-        <import type="me.luzh.mvvmhabit.binding.viewadapter.recyclerview.LayoutManagers" />
 
-        <import type="me.luzh.mvvmhabit.binding.viewadapter.recyclerview.LineManagers" />
 
 
 
@@ -46,7 +44,7 @@
                 android:layout_gravity="center"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="排序"
+                android:text="提醒"
                 android:textColor="#000"
                 android:textSize="20sp" />
 
@@ -71,20 +69,6 @@
             android:layout_height="match_parent"
             >
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/class_recycler"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="16dp"
-                android:layout_marginTop="0dp"
-                android:layout_marginBottom="0dp"
-                android:layout_marginStart="0dp"
-                android:layout_marginEnd="0dp"
-                android:scrollbars="vertical"
-                android:background="@null"
-                binding:itemBinding="@{viewModel.itemBinding}"
-                binding:items="@{viewModel.observableList}"
-                binding:layoutManager="@{LayoutManagers.linear()}"/>
 
 
         </RelativeLayout>

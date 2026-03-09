@@ -8,8 +8,7 @@ import androidx.lifecycle.ViewModelProviders;
 import com.luzh.bookkeep.BR;
 import com.luzh.bookkeep.R;
 import com.luzh.bookkeep.app.AppViewModelFactory;
-import com.luzh.bookkeep.databinding.ActivityCategorySortBinding;
-import com.luzh.bookkeep.ui.mi.classmamagent.sort.CategorySortViewModel;
+import com.luzh.bookkeep.databinding.ActivityCategoryEditBinding;
 
 import me.luzh.mvvmhabit.base.BaseActivity;
 
@@ -17,7 +16,7 @@ import me.luzh.mvvmhabit.base.BaseActivity;
  * Created by goldze on 2017/7/17.
  */
 
-public class CategoryEditActivity extends BaseActivity<ActivityCategorySortBinding, CategoryEditViewModel> {
+public class CategoryEditActivity extends BaseActivity<ActivityCategoryEditBinding, CategoryEditViewModel> {
     @Override
     public void initParam() {
         super.initParam();

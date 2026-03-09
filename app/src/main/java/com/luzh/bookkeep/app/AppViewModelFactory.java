@@ -14,8 +14,13 @@ import com.luzh.bookkeep.ui.main.fragment.AccountFragmentViewModel;
 import com.luzh.bookkeep.ui.main.fragment.BillListFragmentViewModel;
 import com.luzh.bookkeep.ui.main.fragment.BillReportFragmentViewModel;
 import com.luzh.bookkeep.ui.main.fragment.MiFragmentViewModel;
+import com.luzh.bookkeep.ui.mi.budget.BudgetViewModel;
 import com.luzh.bookkeep.ui.mi.classmamagent.ClassManagentViewModel;
 import com.luzh.bookkeep.ui.mi.classmamagent.edit.CategoryEditViewModel;
+import com.luzh.bookkeep.ui.mi.notification.NotificationViewModel;
+import com.luzh.bookkeep.ui.mi.reminder.ReminderViewModel;
+import com.luzh.bookkeep.ui.mi.setting.SettingViewModel;
+import com.luzh.bookkeep.ui.mi.user.UserCenterViewModel;
 import com.luzh.bookkeep.ui.register.RegisterViewModel;
 
 import androidx.annotation.NonNull;
@@ -82,6 +87,16 @@ public class AppViewModelFactory extends ViewModelProvider.NewInstanceFactory {
             return (T) new TransactionViewModel(mApplication, mRepository);
         } else if (modelClass.isAssignableFrom(BillEditViewModel.class)) {
             return (T) new BillEditViewModel(mApplication, mRepository);
+        } else if (modelClass.isAssignableFrom(NotificationViewModel.class)) {
+            return (T) new NotificationViewModel(mApplication, mRepository);
+        } else if (modelClass.isAssignableFrom(BudgetViewModel.class)) {
+            return (T) new BudgetViewModel(mApplication, mRepository);
+        } else if (modelClass.isAssignableFrom(ReminderViewModel.class)) {
+            return (T) new ReminderViewModel(mApplication, mRepository);
+        } else if (modelClass.isAssignableFrom(SettingViewModel.class)) {
+            return (T) new SettingViewModel(mApplication, mRepository);
+        } else if (modelClass.isAssignableFrom(UserCenterViewModel.class)) {
+            return (T) new UserCenterViewModel(mApplication, mRepository);
         }
 
         throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass.getName());

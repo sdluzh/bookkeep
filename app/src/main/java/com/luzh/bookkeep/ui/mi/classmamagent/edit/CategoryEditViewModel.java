@@ -10,7 +10,6 @@ import com.luzh.bookkeep.BR;
 import com.luzh.bookkeep.R;
 import com.luzh.bookkeep.data.db.BillRepository;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
-import com.luzh.bookkeep.ui.mi.classmamagent.sort.CategorySortItemViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +27,6 @@ import me.tatarka.bindingcollectionadapter2.ItemBinding;
 
 public class CategoryEditViewModel extends BaseViewModel {
 
-    private int mType = -1;
 
     private BillRepository billRepository;
 
@@ -50,9 +48,7 @@ public class CategoryEditViewModel extends BaseViewModel {
     }
 
 
-    public ObservableList<CategorySortItemViewModel> observableList = new ObservableArrayList<>();
-    //给RecyclerView添加ItemBinding
-    public ItemBinding<CategorySortItemViewModel> itemBinding = ItemBinding.of(BR.viewModel, R.layout.item_class_managent);
+
 
 
 
@@ -68,22 +64,6 @@ public class CategoryEditViewModel extends BaseViewModel {
         public void call() {
         }
     });
-
-//    private void refreshData() {
-//        if (mType == BillClassTypeEntity.TYPE_EXPENSE || mType == BillClassTypeEntity.TYPE_INCOME) {
-//            billClassTypeEntities = billRepository.loadAllCategory(mType);
-//
-//
-//            for (int i = 0; i < billClassTypeEntities.size(); i++) {
-//                CategorySortItemViewModel itemViewModel = new CategorySortItemViewModel(this, billClassTypeEntities.get(i));
-//                observableList.add(itemViewModel);
-//            }
-//        }
-//    }
-
-
-
-
 
 
 

@@ -1,0 +1,49 @@
+package com.luzh.bookkeep.ui.mi.setting;
+
+import android.app.Application;
+
+import androidx.annotation.NonNull;
+
+import com.luzh.bookkeep.data.db.BillRepository;
+
+import me.luzh.mvvmhabit.base.BaseModel;
+import me.luzh.mvvmhabit.base.BaseViewModel;
+import me.luzh.mvvmhabit.binding.command.BindingAction;
+import me.luzh.mvvmhabit.binding.command.BindingCommand;
+import me.luzh.mvvmhabit.bus.event.SingleLiveEvent;
+
+/**
+ * Created by goldze on 2017/7/17.
+ */
+
+public class SettingViewModel extends BaseViewModel {
+
+
+    private BillRepository billRepository;
+
+
+
+    //使用Observable
+    public SingleLiveEvent<Boolean> requestCameraPermissions = new SingleLiveEvent<>();
+    //使用LiveData
+    public SingleLiveEvent<String> loadUrlEvent = new SingleLiveEvent<>();
+
+    public SettingViewModel(@NonNull Application application) {
+        super(application);
+    }
+    public SettingViewModel(@NonNull Application application, BaseModel model) {
+        super(application, model);
+        billRepository = new BillRepository(getApplication());
+    }
+
+
+
+    public BindingCommand backOnClickCommand = new BindingCommand(new BindingAction() {
+        @Override
+        public void call() {
+            finish();
+        }
+    });
+
+
+}
