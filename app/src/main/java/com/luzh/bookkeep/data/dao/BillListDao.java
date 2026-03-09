@@ -14,7 +14,7 @@ import java.util.List;
 public interface BillListDao {
 
     @Insert
-    void insert(BillListEntity bill);
+    long insert(BillListEntity bill);
 
     @Query("SELECT * FROM bill_list ORDER BY bill_time DESC")
     List<BillListEntity> getAll();

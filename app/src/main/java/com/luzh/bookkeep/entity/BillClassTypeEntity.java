@@ -86,5 +86,24 @@ public class BillClassTypeEntity {
         this.createTime = createTime;
         this.updateTime = updateTime;
     }
+
+    @Override
+    public String toString() {
+        return "BillClassTypeEntity{" +
+                "id=" + id +
+                ", billClassId=" + billClassId +
+                ", billName='" + billName + '\'' +
+                ", billIcon='" + billIcon + '\'' +
+                ", billClassName='" + billClassName + '\'' +
+                ", billClassIcon='" + billClassIcon + '\'' +
+                ", billClassType='" + billClassType + '\'' +
+                ", soft=" + soft +
+                ", userId='" + userId + '\'' +
+                ", appId='" + appId + '\'' +
+                ", isUptade='" + isUptade + '\'' +
+                ", createTime='" + createTime + '\'' +
+                ", updateTime='" + updateTime + '\'' +
+                '}';
+    }
 }
 

@@ -44,7 +44,7 @@ public class AccountListRecycleViewModel extends MultiItemViewModel<AccountFragm
         accountName.set(accountEntity.accountName);
         accountType.set(accountEntity.accountType);
         accountBalance.set("¥" + accountEntity.accountBalance);
-        accountIcon.set(accountEntity.accountIcon);
+        accountIcon.set("http://pics.jjsos.cn/"+accountEntity.accountIcon);
         accountRemark.set(accountEntity.accountRemark);
 
 

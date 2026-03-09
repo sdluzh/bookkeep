@@ -2,6 +2,7 @@
 package com.luzh.bookkeep.data.db;
 
 import android.content.Context;
+import android.util.Log;
 
 
 import com.luzh.bookkeep.entity.AccountEntity;
@@ -30,7 +31,11 @@ public class BillRepository {
     }
 
     public void addBill(BillListEntity bill) {
-        db.billListDao().insert(bill);
+        Log.d("addBill", "bill: " + bill.toString());
+//        db.billListDao().insert(bill);
+        long billId = db.billListDao().insert(bill);
+        // long 转 int
+        bill.id = (int) billId;
         // 如果有关联账户，更新账户余额并记录变动
         if (bill.accountId != null) {
             updateAccountBalanceAndCreateTransaction(bill);

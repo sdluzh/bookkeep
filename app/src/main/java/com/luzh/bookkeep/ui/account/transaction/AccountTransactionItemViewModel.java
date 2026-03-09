@@ -2,16 +2,19 @@ package com.luzh.bookkeep.ui.account.transaction;
 
 
 import android.text.TextUtils;
+import android.util.Log;
 
 import androidx.databinding.ObservableField;
 
 import com.luzh.bookkeep.entity.AccountEntity;
 import com.luzh.bookkeep.entity.AccountTransactionEntity;
+import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
 
 import java.text.DecimalFormat;
 
 import me.luzh.mvvmhabit.base.ItemViewModel;
+import me.luzh.mvvmhabit.utils.StringUtils;
 
 public class AccountTransactionItemViewModel extends ItemViewModel<TransactionViewModel> {
     public ObservableField<String> transactionType = new ObservableField<>("");
@@ -82,16 +85,23 @@ public class AccountTransactionItemViewModel extends ItemViewModel<TransactionVi
      * 加载关联的账单信息
      */
     private void loadBillInfo() {
+        Log.d("loadBillInfo", "账单id：" + transaction.billId);
         if (transaction.billId != null && transaction.billId > 0) {
             try {
                 BillListEntity bill = viewModel.getBillRepository().getBillById(transaction.billId);
+                Log.d("loadBillInfo", bill.toString());
                 if (bill != null) {
                     // 获取分类信息
-                    String categoryName = viewModel.getBillRepository().getCategoryNameById(bill.billTypeId);
-                    String categoryStr = !TextUtils.isEmpty(categoryName) ? categoryName : "未知分类";
-                    
+                    BillClassTypeEntity billClassTypeEntity = viewModel.getBillRepository().getBillClassTypeById(bill.billTypeId);
+                    Log.e("loadBillInfo", billClassTypeEntity.toString());
+                    String billName = billClassTypeEntity.billName;
+                    String billClassName = billClassTypeEntity.billClassName;
+
+                    String billNameStr = !StringUtils.isEmpty(billName) ? billName : "未知";
+                    String billClassNameStr = !StringUtils.isEmpty(billClassName) ? billClassName : "未知";
+
                     // 构建账单信息显示
-                    String info = categoryStr + " • ¥" + decimalFormat.format(bill.billMoney);
+                    String info = billClassNameStr +"-" +billNameStr + " • ¥" + decimalFormat.format(bill.billMoney);
                     billInfo.set(info);
                     hasBillInfo.set(true);
                 } else {

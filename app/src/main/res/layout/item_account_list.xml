@@ -43,6 +43,7 @@
                     android:layout_height="48dp"
                     android:src="@mipmap/ic_launcher"
                     android:scaleType="centerCrop"
+                    url="@{viewModel.accountIcon}"
                     android:background="@drawable/shape_account_icon_bg" />
 
                 <!-- 账户信息 -->

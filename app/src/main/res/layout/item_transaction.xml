@@ -48,28 +48,38 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- 账户名称 -->
-            <TextView
-                android:id="@+id/tvAccountName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@{viewModel.accountName}"
-                android:textColor="#FF9800"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:visibility="@{viewModel.accountName.empty ? View.GONE : View.VISIBLE}"/>
 
-            <!-- 关联账单信息 -->
-            <TextView
-                android:id="@+id/tvBillInfo"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@{viewModel.billInfo}"
-                android:textColor="#2196F3"
-                android:textSize="12sp"
-                android:visibility="@{viewModel.hasBillInfo ? View.VISIBLE : View.GONE}"/>
+                android:orientation="horizontal"
+                >
+                <!-- 关联账单信息 -->
+                <TextView
+                    android:id="@+id/tvBillInfo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginTop="8dp"
+                    android:text="@{viewModel.billInfo}"
+                    android:textColor="#2196F3"
+                    android:textSize="12sp"
+                    android:visibility="@{viewModel.hasBillInfo ? View.VISIBLE : View.GONE}"/>
+                <!-- 账户名称 -->
+                <TextView
+                    android:id="@+id/tvAccountName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@{viewModel.accountName}"
+                    android:textColor="#FF9800"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="@{viewModel.accountName.empty ? View.GONE : View.VISIBLE}"/>
+            </LinearLayout>
+
+
+
 
             <LinearLayout
                 android:layout_width="match_parent"
