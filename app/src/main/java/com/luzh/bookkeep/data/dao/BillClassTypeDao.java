@@ -1,8 +1,10 @@
 package com.luzh.bookkeep.data.dao;
 
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.Update;
 
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 
@@ -44,5 +46,13 @@ public interface BillClassTypeDao {
 
     @Query("SELECT bill_class_name FROM bill_class_type WHERE id = :billTypeId")
     String getCategoryNameById(int billTypeId);
+
+    @Delete
+    void delete(BillClassTypeEntity entity);
+
+    @Update
+    void update(BillClassTypeEntity entity);
+
+
 }
 

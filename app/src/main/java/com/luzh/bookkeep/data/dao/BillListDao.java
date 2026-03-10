@@ -28,4 +28,7 @@ public interface BillListDao {
 
     @Query("SELECT * FROM bill_list WHERE id = :billId")
     BillListEntity getBillListById(Integer billId);
+
+    @Query("SELECT SUM(bill_money) FROM bill_list WHERE user_id = :userId AND strftime('%Y-%m', bill_time) = :month AND bill_type_id IN (SELECT id FROM bill_class_type WHERE bill_class_type = '支出')")
+    double getMonthTotalExpense(String userId, String month);
 }

@@ -1,6 +1,7 @@
 package com.luzh.bookkeep.ui.mi.classmamagent;
 
 import android.app.Application;
+import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.databinding.ObservableArrayList;
@@ -22,10 +23,6 @@ import me.luzh.mvvmhabit.binding.command.BindingCommand;
 import me.luzh.mvvmhabit.bus.event.SingleLiveEvent;
 import me.tatarka.bindingcollectionadapter2.ItemBinding;
 
-/**
- * Created by goldze on 2017/7/17.
- */
-
 public class ClassManagentViewModel extends BaseViewModel {
 
     private int mType = -1;
@@ -34,11 +31,9 @@ public class ClassManagentViewModel extends BaseViewModel {
 
     List<BillClassTypeEntity> billClassTypeEntities;
 
-
-    //使用Observable
     public SingleLiveEvent<Boolean> requestCameraPermissions = new SingleLiveEvent<>();
-    //使用LiveData
     public SingleLiveEvent<String> loadUrlEvent = new SingleLiveEvent<>();
+    public SingleLiveEvent<Void> refreshEvent = new SingleLiveEvent<>();
 
     public ClassManagentViewModel(@NonNull Application application) {
         super(application);
@@ -49,12 +44,8 @@ public class ClassManagentViewModel extends BaseViewModel {
         billClassTypeEntities = new ArrayList<>();
     }
 
-
     public ObservableList<ClassManagentItemViewModel> observableList = new ObservableArrayList<>();
-    //给RecyclerView添加ItemBinding
     public ItemBinding<ClassManagentItemViewModel> itemBinding = ItemBinding.of(BR.viewModel, R.layout.item_class_managent);
-
-
 
     public BindingCommand backOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
@@ -66,13 +57,13 @@ public class ClassManagentViewModel extends BaseViewModel {
     public BindingCommand addClassOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            startActivity(CategoryEditActivity.class);
+            Bundle bundle = new Bundle();
+            bundle.putInt("type", mType);
+            bundle.putInt("operation", CategoryEditActivity.OPERATION_ADD);
+            startActivity(CategoryEditActivity.class, bundle);
         }
     });
-    /**
-     * 刷新数据
-     * @param type
-     */
+
     void onTypeChange(int type) {
         if (type == mType) {
             return;
@@ -82,15 +73,29 @@ public class ClassManagentViewModel extends BaseViewModel {
         refreshData();
     }
 
-
     private void refreshData() {
         if (mType == BillClassTypeEntity.TYPE_EXPENSE || mType == BillClassTypeEntity.TYPE_INCOME) {
             billClassTypeEntities = billRepository.loadAllCategory(mType);
             for (int i = 0; i < billClassTypeEntities.size(); i++) {
-                ClassManagentItemViewModel itemViewModel = new ClassManagentItemViewModel(this,i+1, billClassTypeEntities.get(i));
+                ClassManagentItemViewModel itemViewModel = new ClassManagentItemViewModel(this, i + 1, billClassTypeEntities.get(i));
                 observableList.add(itemViewModel);
             }
         }
     }
 
+    public void deleteCategory(int id) {
+        BillClassTypeEntity entity = billRepository.getBillClassTypeById(id);
+        if (entity != null) {
+            billRepository.deleteCategory(entity);
+            refreshEvent.call();
+        }
+    }
+
+    public void editCategory(BillClassTypeEntity entity) {
+        Bundle bundle = new Bundle();
+        bundle.putInt("type", mType);
+        bundle.putInt("operation", CategoryEditActivity.OPERATION_EDIT);
+        bundle.putSerializable("category", entity);
+        startActivity(CategoryEditActivity.class, bundle);
+    }
 }

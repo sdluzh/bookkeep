@@ -12,12 +12,14 @@ import com.luzh.bookkeep.data.dao.AccountTransactionDao;
 import com.luzh.bookkeep.data.dao.BillListDao;
 import com.luzh.bookkeep.data.dao.BillBookDao;
 import com.luzh.bookkeep.data.dao.BillClassTypeDao;
+import com.luzh.bookkeep.data.dao.BudgetDao;
 import com.luzh.bookkeep.data.dao.UserDao;
 import com.luzh.bookkeep.entity.AccountEntity;
 import com.luzh.bookkeep.entity.AccountTransactionEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
 import com.luzh.bookkeep.entity.BillBook;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
+import com.luzh.bookkeep.entity.BudgetEntity;
 import com.luzh.bookkeep.entity.UserEntity;
 
 
@@ -27,7 +29,8 @@ import com.luzh.bookkeep.entity.UserEntity;
         BillClassTypeEntity.class,
         BillBook.class,
         AccountEntity.class,
-        AccountTransactionEntity.class
+        AccountTransactionEntity.class,
+        BudgetEntity.class
         },
         version = 1,
         exportSchema = false )
@@ -38,6 +41,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract BillClassTypeDao billClassTypeDao();
     public abstract AccountDao accountDao();
     public abstract AccountTransactionDao accountTransactionDao();
+    public abstract BudgetDao budgetDao();
 
 
     private static AppDatabase INSTANCE;

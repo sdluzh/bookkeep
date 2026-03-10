@@ -10,6 +10,7 @@ import com.luzh.bookkeep.entity.AccountTransactionEntity;
 import com.luzh.bookkeep.entity.BillBook;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
+import com.luzh.bookkeep.entity.BudgetEntity;
 import com.luzh.bookkeep.entity.UserEntity;
 import com.luzh.bookkeep.javabean.ClassTypeBean;
 
@@ -363,5 +364,33 @@ public class BillRepository {
 
     public BillListEntity getBillById(Integer billId) {
         return db.billListDao().getBillListById(billId);
+    }
+
+    public BudgetEntity getBudgetByMonth(String userId, String month) {
+        return db.budgetDao().getBudgetByMonth(userId, month);
+    }
+
+    public void addBudget(BudgetEntity budget) {
+        db.budgetDao().insert(budget);
+    }
+
+    public void updateBudget(BudgetEntity budget) {
+        db.budgetDao().update(budget);
+    }
+
+    public double getMonthTotalExpense(String userId, String month) {
+        return db.billListDao().getMonthTotalExpense(userId, month);
+    }
+
+    public void deleteCategory(BillClassTypeEntity entity) {
+        db.billClassTypeDao().delete(entity);
+    }
+
+    public void updateCategory(BillClassTypeEntity entity) {
+        db.billClassTypeDao().update(entity);
+    }
+
+    public void addCategory(BillClassTypeEntity entity) {
+        db.billClassTypeDao().insert(entity);
     }
 }

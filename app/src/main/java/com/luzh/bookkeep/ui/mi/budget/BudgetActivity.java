@@ -12,10 +12,6 @@ import com.luzh.bookkeep.databinding.ActivityBudgetBinding;
 
 import me.luzh.mvvmhabit.base.BaseActivity;
 
-/**
- * Created by goldze on 2017/7/17.
- */
-
 public class BudgetActivity extends BaseActivity<ActivityBudgetBinding, BudgetViewModel> {
     @Override
     public void initParam() {
@@ -33,10 +29,8 @@ public class BudgetActivity extends BaseActivity<ActivityBudgetBinding, BudgetVi
         return BR.viewModel;
     }
 
-
     @Override
     public BudgetViewModel initViewModel() {
-        //使用自定义的ViewModelFactory来创建ViewModel，如果不重写该方法，则默认会调用LoginViewModel(@NonNull Application application)构造方法
         AppViewModelFactory factory = AppViewModelFactory.getInstance(getApplication());
         return ViewModelProviders.of(this, factory).get(BudgetViewModel.class);
     }
@@ -49,7 +43,7 @@ public class BudgetActivity extends BaseActivity<ActivityBudgetBinding, BudgetVi
     }
 
     private void initView() {
-
-
+        binding.setViewModel(viewModel);
+        viewModel.loadData();
     }
 }

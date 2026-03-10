@@ -46,11 +46,21 @@
                 />
 
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:text="@{viewModel.name}"
                 android:textColor="#333333"
                 android:textSize="16sp" />
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:src="@mipmap/icon_delete"
+                android:padding="5dp"
+                binding:onClickCommand="@{viewModel.deleteClick}"
+                android:visibility="gone"/>
 
         </LinearLayout>
 

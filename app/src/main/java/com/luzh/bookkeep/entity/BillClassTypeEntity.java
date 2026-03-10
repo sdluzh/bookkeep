@@ -5,8 +5,10 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+import java.io.Serializable;
+
 @Entity(tableName = "bill_class_type")
-public class BillClassTypeEntity {
+public class BillClassTypeEntity implements Serializable {
 
     public static final int TYPE_EXPENSE = 1;
     public static final int TYPE_INCOME = 2;

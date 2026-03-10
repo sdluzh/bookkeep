@@ -3,7 +3,6 @@ package com.luzh.bookkeep.ui.mi.classmamagent;
 import androidx.annotation.NonNull;
 import androidx.databinding.ObservableField;
 
-
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 
 import me.luzh.mvvmhabit.base.ItemViewModel;
@@ -16,25 +15,30 @@ public class ClassManagentItemViewModel extends ItemViewModel<ClassManagentViewM
     public ObservableField<String> name = new ObservableField<>();
     public ObservableField<String> icon = new ObservableField<>();
     public ObservableField<String> id = new ObservableField<>("");
+    
     public ClassManagentItemViewModel(@NonNull ClassManagentViewModel viewModel) {
         super(viewModel);
     }
 
-    public ClassManagentItemViewModel(@NonNull ClassManagentViewModel viewModel,int id, BillClassTypeEntity billClassTypeEntity) {
+    public ClassManagentItemViewModel(@NonNull ClassManagentViewModel viewModel, int id, BillClassTypeEntity billClassTypeEntity) {
         super(viewModel);
         this.mBillClassTypeEntity.set(billClassTypeEntity);
         this.name.set(billClassTypeEntity.billName);
-        this.id.set(id+"");
+        this.id.set(id + "");
         this.icon.set("http://pics.jjsos.cn/" + billClassTypeEntity.billIcon);
     }
 
-    //条目的点击事件
     public BindingCommand itemClick = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-//            viewModel.selectPatient(mPrescriptionEntity.get());
+            viewModel.editCategory(mBillClassTypeEntity.get());
         }
     });
 
-
+    public BindingCommand deleteClick = new BindingCommand(new BindingAction() {
+        @Override
+        public void call() {
+            viewModel.deleteCategory(mBillClassTypeEntity.get().id);
+        }
+    });
 }
