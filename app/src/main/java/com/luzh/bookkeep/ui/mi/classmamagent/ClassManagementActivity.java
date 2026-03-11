@@ -5,6 +5,7 @@ import android.os.Bundle;
 
 
 import androidx.lifecycle.ViewModelProviders;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.tabs.TabLayout;
 import com.luzh.bookkeep.BR;
@@ -40,7 +41,7 @@ public class ClassManagementActivity extends BaseActivity<ActivityClassMangmentB
 
     @Override
     public ClassManagentViewModel initViewModel() {
-        //使用自定义的ViewModelFactory来创建ViewModel，如果不重写该方法，则默认会调用LoginViewModel(@NonNull Application application)构造方法
+        //使用自定义的 ViewModelFactory 来创建 ViewModel，如果不重写该方法，则默认会调用 LoginViewModel(@NonNull Application application) 构造方法
         AppViewModelFactory factory = AppViewModelFactory.getInstance(getApplication());
         return ViewModelProviders.of(this, factory).get(ClassManagentViewModel.class);
     }
@@ -52,6 +53,7 @@ public class ClassManagementActivity extends BaseActivity<ActivityClassMangmentB
 //        viewModel.init();
         initView();
         viewModel.onTypeChange(BillClassTypeEntity.TYPE_EXPENSE);
+        observeViewModel();
     }
 
     private void initView() {
@@ -85,5 +87,28 @@ public class ClassManagementActivity extends BaseActivity<ActivityClassMangmentB
             }
         });
 
+        setupSwipeRefreshLayout();
+    }
+
+    private void setupSwipeRefreshLayout() {
+        SwipeRefreshLayout swipeRefreshLayout = binding.swipeRefresh;
+        swipeRefreshLayout.setColorSchemeResources(
+            R.color.colorPrimary,
+            R.color.colorPrimaryDark,
+            R.color.colorAccent
+        );
+        
+        swipeRefreshLayout.setOnRefreshListener(() -> {
+            viewModel.onTypeChange(viewModel.mType);
+        });
+    }
+
+    private void observeViewModel() {
+        viewModel.uc.refreshing.observe(this, v -> {
+            if (v) {
+                binding.swipeRefresh.setRefreshing(false);
+            }
+
+        });
     }
 }

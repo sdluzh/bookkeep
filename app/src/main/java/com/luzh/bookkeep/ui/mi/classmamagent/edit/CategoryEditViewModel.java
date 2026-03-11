@@ -30,6 +30,11 @@ public class CategoryEditViewModel extends BaseViewModel {
 
     private int operationType = BillClassTypeEntity.TYPE_EXPENSE;
     private BillClassTypeEntity editCategory;
+    private boolean isEditMode = false;
+
+    public boolean isEditMode() {
+        return isEditMode;
+    }
 
     public CategoryEditViewModel(@NonNull Application application) {
         super(application);
@@ -49,6 +54,7 @@ public class CategoryEditViewModel extends BaseViewModel {
         this.categoryName.set(category.billName);
         this.categoryIcon.set(category.billIcon);
         this.saveButtonText.set("更新");
+        this.isEditMode = true;
     }
 
     public BindingCommand backOnClickCommand = new BindingCommand(new BindingAction() {
@@ -62,6 +68,17 @@ public class CategoryEditViewModel extends BaseViewModel {
         @Override
         public void call() {
             saveOrUpdateCategory();
+        }
+    });
+
+    public BindingCommand deleteOnClickCommand = new BindingCommand(new BindingAction() {
+        @Override
+        public void call() {
+            if (isEditMode && editCategory != null) {
+                billRepository.deleteCategory(editCategory);
+                toastEvent.setValue("删除成功");
+                finish();
+            }
         }
     });
 
@@ -81,7 +98,7 @@ public class CategoryEditViewModel extends BaseViewModel {
         }
 
         if (TextUtils.isEmpty(icon)) {
-            icon = "default_icon.png";
+            icon = "Fu_app_icon_default.png";
         }
 
         String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());

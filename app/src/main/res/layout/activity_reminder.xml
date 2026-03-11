@@ -14,7 +14,9 @@
             type="ReminderViewModel" />
 
 
+        <import type="me.luzh.mvvmhabit.binding.viewadapter.recyclerview.LayoutManagers" />
 
+        <import type="me.luzh.mvvmhabit.binding.viewadapter.recyclerview.LineManagers" />
 
 
     </data>
@@ -25,10 +27,12 @@
         android:background="#fefefe"
         android:orientation="vertical">
 
+        <!-- 顶部导航栏 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <ImageView
                 android:layout_width="wrap_content"
@@ -44,19 +48,19 @@
                 android:layout_gravity="center"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="提醒"
+                android:text="提醒管理"
                 android:textColor="#000"
                 android:textSize="20sp" />
-
 
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="完成"
+                android:text="添加"
                 android:textSize="12sp"
                 android:layout_gravity="center"
-                android:textColor="#000"
+                android:textColor="@color/colorPrimary"
+                binding:onClickCommand="@{viewModel.addReminderCommand}"
                 android:padding="@dimen/padding12"/>
 
 
@@ -64,17 +68,261 @@
 
         </LinearLayout>
 
-        <RelativeLayout
+        <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            >
+            android:fillViewport="true">
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
+                <!-- 每日记账提醒卡片 -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="16dp"
+                    android:elevation="4dp"
+                    android:radius="8dp">
 
-        </RelativeLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
 
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@mipmap/icon_mi_remind"
+                                android:layout_marginEnd="8dp"/>
 
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="每日记账提醒"
+                                android:textSize="16sp"
+                                android:textColor="#333"
+                                android:textStyle="bold"/>
+
+                            <androidx.appcompat.widget.SwitchCompat
+                                android:id="@+id/switch_daily_reminder"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checked="@={viewModel.dailyReminderEnabled}"/>
+
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="每天定时提醒你记账，养成良好习惯"
+                            android:textSize="12sp"
+                            android:textColor="#999"
+                            android:layout_marginTop="4dp"/>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="#f0f0f0"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginBottom="12dp"/>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:visibility="@{viewModel.dailyReminderEnabled ? View.VISIBLE : View.GONE}">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="提醒时间："
+                                android:textSize="14sp"
+                                android:textColor="#666"/>
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@{viewModel.dailyReminderTime}"
+                                android:textSize="14sp"
+                                android:textColor="#333"/>
+
+                            <Button
+                                android:id="@+id/btn_set_daily_time"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="修改"
+                                android:textSize="12sp"
+                                style="@style/Widget.MaterialComponents.Button.TextButton"
+                                binding:onClickCommand="@{viewModel.setDailyTimeCommand}"/>
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+                <!-- 预算超支提醒卡片 -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginBottom="16dp"
+                    android:elevation="4dp"
+                    android:radius="8dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@mipmap/icon_mi_remind"
+                                android:layout_marginEnd="8dp"/>
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="预算超支提醒"
+                                android:textSize="16sp"
+                                android:textColor="#333"
+                                android:textStyle="bold"/>
+
+                            <androidx.appcompat.widget.SwitchCompat
+                                android:id="@+id/switch_budget_reminder"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checked="@={viewModel.budgetReminderEnabled}"/>
+
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="当预算使用超过设定比例时提醒你"
+                            android:textSize="12sp"
+                            android:textColor="#999"
+                            android:layout_marginTop="4dp"/>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="#f0f0f0"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginBottom="12dp"/>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:visibility="@{viewModel.budgetReminderEnabled ? View.VISIBLE : View.GONE}">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="超支比例："
+                                android:textSize="14sp"
+                                android:textColor="#666"/>
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@{viewModel.budgetWarningPercent}"
+                                android:textSize="14sp"
+                                android:textColor="#f44336"/>
+
+                            <Button
+                                android:id="@+id/btn_set_budget_percent"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="修改"
+                                android:textSize="12sp"
+                                style="@style/Widget.MaterialComponents.Button.TextButton"
+                                binding:onClickCommand="@{viewModel.setBudgetPercentCommand}"/>
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+                <!-- 自定义提醒列表 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="自定义提醒"
+                            android:textSize="14sp"
+                            android:textColor="#999"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@{viewModel.customReminderCountString}"
+                            android:textSize="12sp"
+                            android:textColor="#999"/>
+
+                    </LinearLayout>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/reminder_recycler"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        binding:itemBinding="@{viewModel.itemBinding}"
+                        binding:items="@{viewModel.reminderList}"
+                        binding:layoutManager="@{LayoutManagers.linear()}"/>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="暂无自定义提醒"
+                        android:textSize="14sp"
+                        android:textColor="#ccc"
+                        android:gravity="center"
+                        android:padding="32dp"
+                        android:visibility="@{viewModel.reminderList.empty ? View.VISIBLE : View.GONE}"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </ScrollView>
 
     </LinearLayout>
 </layout>

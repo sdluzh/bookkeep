@@ -46,6 +46,7 @@ public class ReminderActivity extends BaseActivity<ActivityReminderBinding, Remi
         super.onCreate(savedInstanceState);
 
         initView();
+        viewModel.initContent(this);
     }
 
     private void initView() {

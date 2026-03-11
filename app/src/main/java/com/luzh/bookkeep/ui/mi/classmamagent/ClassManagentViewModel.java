@@ -25,18 +25,17 @@ import me.tatarka.bindingcollectionadapter2.ItemBinding;
 
 public class ClassManagentViewModel extends BaseViewModel {
 
-    private int mType = -1;
+    public int mType = -1;
 
     private BillRepository billRepository;
 
     List<BillClassTypeEntity> billClassTypeEntities;
 
-    public SingleLiveEvent<Boolean> requestCameraPermissions = new SingleLiveEvent<>();
-    public SingleLiveEvent<String> loadUrlEvent = new SingleLiveEvent<>();
-    public SingleLiveEvent<Void> refreshEvent = new SingleLiveEvent<>();
+    public UIChangeObservable uc = new UIChangeObservable();
 
-    public ClassManagentViewModel(@NonNull Application application) {
-        super(application);
+    public class UIChangeObservable {
+        public SingleLiveEvent<Boolean> refreshing = new SingleLiveEvent<>();
+
     }
     public ClassManagentViewModel(@NonNull Application application, BaseModel model) {
         super(application, model);
@@ -65,9 +64,10 @@ public class ClassManagentViewModel extends BaseViewModel {
     });
 
     void onTypeChange(int type) {
-        if (type == mType) {
-            return;
-        }
+//        if (type == mType) {
+//            uc.refreshing.setValue(true);
+//            return;
+//        }
         observableList.clear();
         mType = type;
         refreshData();
@@ -80,6 +80,7 @@ public class ClassManagentViewModel extends BaseViewModel {
                 ClassManagentItemViewModel itemViewModel = new ClassManagentItemViewModel(this, i + 1, billClassTypeEntities.get(i));
                 observableList.add(itemViewModel);
             }
+            uc.refreshing.setValue(true);
         }
     }
 
@@ -87,8 +88,8 @@ public class ClassManagentViewModel extends BaseViewModel {
         BillClassTypeEntity entity = billRepository.getBillClassTypeById(id);
         if (entity != null) {
             billRepository.deleteCategory(entity);
-            refreshEvent.call();
         }
+        uc.refreshing.setValue(true);
     }
 
     public void editCategory(BillClassTypeEntity entity) {

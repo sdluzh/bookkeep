@@ -69,6 +69,12 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- 提醒接收器 -->
+        <receiver
+            android:name=".receiver.ReminderReceiver"
+            android:enabled="true"
+            android:exported="false"/>
+
     </application>
 
 </manifest>

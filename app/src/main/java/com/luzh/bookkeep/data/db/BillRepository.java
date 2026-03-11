@@ -11,6 +11,7 @@ import com.luzh.bookkeep.entity.BillBook;
 import com.luzh.bookkeep.entity.BillClassTypeEntity;
 import com.luzh.bookkeep.entity.BillListEntity;
 import com.luzh.bookkeep.entity.BudgetEntity;
+import com.luzh.bookkeep.entity.ReminderEntity;
 import com.luzh.bookkeep.entity.UserEntity;
 import com.luzh.bookkeep.javabean.ClassTypeBean;
 
@@ -392,5 +393,25 @@ public class BillRepository {
 
     public void addCategory(BillClassTypeEntity entity) {
         db.billClassTypeDao().insert(entity);
+    }
+
+    public List<ReminderEntity> getRemindersByUserId(String userId) {
+        return db.reminderDao().getAllByUserId(userId);
+    }
+
+    public long addReminder(ReminderEntity reminder) {
+        return db.reminderDao().insert(reminder);
+    }
+
+    public void updateReminder(ReminderEntity reminder) {
+        db.reminderDao().update(reminder);
+    }
+
+    public void deleteReminder(ReminderEntity reminder) {
+        db.reminderDao().delete(reminder);
+    }
+
+    public void updateReminderEnabled(int id, boolean enabled) {
+        db.reminderDao().updateEnabled(id, enabled);
     }
 }

@@ -79,49 +79,56 @@
 
         </LinearLayout>
 
-        <RelativeLayout
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipe_refresh"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            >
+            android:layout_height="match_parent">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/class_recycler"
+            <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_margin="16dp"
-                android:layout_marginTop="0dp"
-                android:layout_marginBottom="0dp"
-                android:layout_marginStart="0dp"
-                android:layout_marginEnd="0dp"
-                android:scrollbars="vertical"
-                android:background="@null"
-                binding:itemBinding="@{viewModel.itemBinding}"
-                binding:items="@{viewModel.observableList}"
-                binding:layoutManager="@{LayoutManagers.linear()}"/>
+                >
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/class_recycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="16dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginBottom="0dp"
+                    android:layout_marginStart="0dp"
+                    android:layout_marginEnd="0dp"
+                    android:scrollbars="vertical"
+                    android:background="@null"
+                    binding:itemBinding="@{viewModel.itemBinding}"
+                    binding:items="@{viewModel.observableList}"
+                    binding:layoutManager="@{LayoutManagers.linear()}"/>
 
 
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_accent_btn_round"
-                android:elevation="8dp"
-                android:gravity="center"
-                binding:onClickCommand="@{viewModel.addClassOnClickCommand}"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp"
-                android:paddingHorizontal="@dimen/padding16"
-                android:text="添加分类"
-                android:textColor="@color/white"
-                android:layout_alignParentBottom="true"
-                android:layout_centerHorizontal="true"
-                android:textSize="16sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_accent_btn_round"
+                    android:elevation="8dp"
+                    android:gravity="center"
+                    binding:onClickCommand="@{viewModel.addClassOnClickCommand}"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
+                    android:paddingHorizontal="@dimen/padding16"
+                    android:text="添加分类"
+                    android:textColor="@color/white"
+                    android:layout_alignParentBottom="true"
+                    android:layout_centerHorizontal="true"
+                    android:textSize="16sp" />
 
 
 
 
-        </RelativeLayout>
+            </RelativeLayout>
+
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 
 

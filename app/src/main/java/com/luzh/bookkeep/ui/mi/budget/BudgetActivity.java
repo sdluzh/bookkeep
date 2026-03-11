@@ -44,6 +44,7 @@ public class BudgetActivity extends BaseActivity<ActivityBudgetBinding, BudgetVi
 
     private void initView() {
         binding.setViewModel(viewModel);
+        viewModel.updateMonthDisplay();
         viewModel.loadData();
     }
 }
