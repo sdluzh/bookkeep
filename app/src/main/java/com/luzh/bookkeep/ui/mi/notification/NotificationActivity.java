@@ -15,10 +15,6 @@ import com.luzh.bookkeep.entity.BillClassTypeEntity;
 
 import me.luzh.mvvmhabit.base.BaseActivity;
 
-/**
- * Created by goldze on 2017/7/17.
- */
-
 public class NotificationActivity extends BaseActivity<ActivityNotificationBinding, NotificationViewModel> {
     @Override
     public void initParam() {
@@ -39,7 +35,6 @@ public class NotificationActivity extends BaseActivity<ActivityNotificationBindi
 
     @Override
     public NotificationViewModel initViewModel() {
-        //使用自定义的ViewModelFactory来创建ViewModel，如果不重写该方法，则默认会调用LoginViewModel(@NonNull Application application)构造方法
         AppViewModelFactory factory = AppViewModelFactory.getInstance(getApplication());
         return ViewModelProviders.of(this, factory).get(NotificationViewModel.class);
     }

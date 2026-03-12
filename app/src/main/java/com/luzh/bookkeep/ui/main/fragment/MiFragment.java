@@ -43,5 +43,6 @@ public class MiFragment extends BaseFragment<FragmentMiBinding, MiFragmentViewMo
         super.initData();
         viewModel.loadUserInfo();
         viewModel.loadCacheSize();
+        viewModel.initContext(getContext());
     }
 }

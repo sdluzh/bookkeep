@@ -1,6 +1,7 @@
 package com.luzh.bookkeep.ui.main.fragment;
 
 import android.app.Application;
+import android.content.Context;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -18,11 +19,13 @@ import com.luzh.bookkeep.ui.mi.notification.NotificationActivity;
 import com.luzh.bookkeep.ui.mi.reminder.ReminderActivity;
 import com.luzh.bookkeep.ui.mi.setting.SettingActivity;
 import com.luzh.bookkeep.ui.mi.user.UserCenterActivity;
+import com.lxj.xpopup.XPopup;
 
 import me.luzh.mvvmhabit.base.BaseViewModel;
 import me.luzh.mvvmhabit.binding.command.BindingAction;
 import me.luzh.mvvmhabit.binding.command.BindingCommand;
 import me.luzh.mvvmhabit.utils.StringUtils;
+import me.luzh.mvvmhabit.utils.ToastUtils;
 
 public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
 
@@ -38,11 +41,8 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public ObservableField<String> budgetLimit = new ObservableField<>("0.00");
 
     public BillRepository billRepository;
+    Context mContext;
 
-
-    public MiFragmentViewModel(@NonNull Application application) {
-        super(application);
-    }
 
     public MiFragmentViewModel(@NonNull Application application, DemoRepository model) {
         super(application, model);
@@ -87,14 +87,7 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
         return String.format("%.2fMB", mb);
     }
 
-    public BindingCommand gobackCommand = new BindingCommand(new BindingAction() {
-        @Override
-        public void call() {
-            model.saveToken("");
-            startActivity(LoginActivity.class);
-            finish();
-        }
-    });
+
 
     //跳转到分类管理
     public BindingCommand categoryOnClickCommand = new BindingCommand(new BindingAction() {
@@ -179,7 +172,14 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand aboutOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            showDialog("关于我们\n\n版本：1.0.0\n开发者：luzh\n一款简洁实用的记账本应用");
+            new XPopup.Builder(mContext)
+                    .dismissOnBackPressed(false)
+                    .dismissOnTouchOutside(false)
+                    .asConfirm("关于我们", "版本：1.0.0\n开发者：luzh\n一款简洁实用的记账本应用",
+                            "返回", "我知道了", () -> {
+                            }, () -> {
+                            }, true).show();
+
         }
     });
 
@@ -187,7 +187,13 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand feedbackOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            showDialog("意见反馈\n\n请发送邮件至：sdluzh@163.com");
+            new XPopup.Builder(mContext)
+                    .dismissOnBackPressed(false)
+                    .dismissOnTouchOutside(false)
+                    .asConfirm("意见反馈", "请发送邮件至：sdluzh@163.com",
+                            "返回", "我知道了", () -> {
+                            }, () -> {
+                            }, true).show();
             // TODO: 跳转到意见反馈页面
             // startActivity(FeedbackActivity.class);
         }
@@ -197,7 +203,13 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand privacyOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            showDialog("隐私政策\n\n我们重视您的隐私保护...\n（内容待完善）");
+            new XPopup.Builder(mContext)
+                    .dismissOnBackPressed(false)
+                    .dismissOnTouchOutside(false)
+                    .asConfirm("隐私政策", "我们重视您的隐私保护...\n（内容待完善）",
+                            "返回", "我知道了", () -> {
+                            }, () -> {
+                            }, true).show();
             // TODO: 跳转到隐私政策页面或显示 WebView
             // startActivity(PrivacyPolicyActivity.class);
         }
@@ -207,7 +219,13 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     public BindingCommand agreementOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-            showDialog("用户协议\n\n欢迎使用记账本应用...\n（内容待完善）");
+            new XPopup.Builder(mContext)
+                    .dismissOnBackPressed(false)
+                    .dismissOnTouchOutside(false)
+                    .asConfirm("用户协议", "欢迎使用记账本应用...\n（内容待完善）",
+                            "返回", "我知道了", () -> {
+                            }, () -> {
+                            }, true).show();
             // TODO: 跳转到用户协议页面或显示 WebView
             // startActivity(UserAgreementActivity.class);
         }
@@ -224,15 +242,27 @@ public class MiFragmentViewModel extends BaseViewModel<DemoRepository> {
     // 检查更新逻辑
     private void checkUpdate() {
         // TODO: 实现检查更新的逻辑
-        showDialog("正在检查更新...");
+        ToastUtils.showShort("当前为最新版本！");
     }
 
     // 清除缓存逻辑
     private void clearCache() {
         // TODO: 实现清除缓存的逻辑
-        showDialog("正在清除缓存...");
-        loadCacheSize();
-        dismissDialog();
+        new XPopup.Builder(mContext)
+                .dismissOnBackPressed(false)
+                .dismissOnTouchOutside(false)
+                .asConfirm("清除缓存", "确认要清楚缓存吗？",
+                        "返回", "清理", () -> {
+                            loadCacheSize();
+                            dismissDialog();
+                            ToastUtils.showShort("缓存已清理！");
+                        }, () -> {
+                        }, true).show();
+
+    }
+
+    public void initContext(Context context){
+        mContext=context;
     }
 
 

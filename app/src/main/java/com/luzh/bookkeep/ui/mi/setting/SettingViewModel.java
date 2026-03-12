@@ -4,7 +4,10 @@ import android.app.Application;
 
 import androidx.annotation.NonNull;
 
+import com.luzh.bookkeep.data.DemoRepository;
 import com.luzh.bookkeep.data.db.BillRepository;
+import com.luzh.bookkeep.ui.login.LoginActivity;
+import com.luzh.bookkeep.ui.mi.notification.NotificationActivity;
 
 import me.luzh.mvvmhabit.base.BaseModel;
 import me.luzh.mvvmhabit.base.BaseViewModel;
@@ -12,26 +15,12 @@ import me.luzh.mvvmhabit.binding.command.BindingAction;
 import me.luzh.mvvmhabit.binding.command.BindingCommand;
 import me.luzh.mvvmhabit.bus.event.SingleLiveEvent;
 
-/**
- * Created by goldze on 2017/7/17.
- */
-
-public class SettingViewModel extends BaseViewModel {
+public class SettingViewModel extends BaseViewModel<DemoRepository> {
 
 
     private BillRepository billRepository;
 
-
-
-    //使用Observable
-    public SingleLiveEvent<Boolean> requestCameraPermissions = new SingleLiveEvent<>();
-    //使用LiveData
-    public SingleLiveEvent<String> loadUrlEvent = new SingleLiveEvent<>();
-
-    public SettingViewModel(@NonNull Application application) {
-        super(application);
-    }
-    public SettingViewModel(@NonNull Application application, BaseModel model) {
+    public SettingViewModel(@NonNull Application application, DemoRepository model) {
         super(application, model);
         billRepository = new BillRepository(getApplication());
     }
@@ -41,6 +30,43 @@ public class SettingViewModel extends BaseViewModel {
     public BindingCommand backOnClickCommand = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
+            finish();
+        }
+    });
+    
+    public BindingCommand modifyPasswordClickCommand = new BindingCommand(new BindingAction() {
+        @Override
+        public void call() {
+            
+        }
+    });
+    
+    public BindingCommand notificationSettingClickCommand = new BindingCommand(new BindingAction() {
+        @Override
+        public void call() {
+            startActivity(NotificationActivity.class);
+        }
+    });
+    
+    public BindingCommand aboutClickCommand = new BindingCommand(new BindingAction() {
+        @Override
+        public void call() {
+            
+        }
+    });
+    
+    public BindingCommand clearCacheClickCommand = new BindingCommand(new BindingAction() {
+        @Override
+        public void call() {
+            
+        }
+    });
+    
+    public BindingCommand logoutClickCommand = new BindingCommand(new BindingAction() {
+        @Override
+        public void call() {
+            model.saveToken("");
+            startActivity(LoginActivity.class);
             finish();
         }
     });

@@ -23,10 +23,6 @@ import me.luzh.mvvmhabit.binding.command.BindingCommand;
 import me.luzh.mvvmhabit.bus.event.SingleLiveEvent;
 import me.tatarka.bindingcollectionadapter2.ItemBinding;
 
-/**
- * Created by goldze on 2017/7/17.
- */
-
 public class NotificationViewModel extends BaseViewModel {
 
     private int mType = -1;
@@ -36,14 +32,14 @@ public class NotificationViewModel extends BaseViewModel {
     List<BillClassTypeEntity> billClassTypeEntities;
 
 
-    //使用Observable
     public SingleLiveEvent<Boolean> requestCameraPermissions = new SingleLiveEvent<>();
-    //使用LiveData
+    
     public SingleLiveEvent<String> loadUrlEvent = new SingleLiveEvent<>();
 
     public NotificationViewModel(@NonNull Application application) {
         super(application);
     }
+    
     public NotificationViewModel(@NonNull Application application, BaseModel model) {
         super(application, model);
         billRepository = new BillRepository(getApplication());
@@ -52,7 +48,7 @@ public class NotificationViewModel extends BaseViewModel {
 
 
     public ObservableList<NotificationItemViewModel> observableList = new ObservableArrayList<>();
-    //给RecyclerView添加ItemBinding
+    
     public ItemBinding<NotificationItemViewModel> itemBinding = ItemBinding.of(BR.viewModel, R.layout.item_notification);
 
 
@@ -73,13 +69,34 @@ public class NotificationViewModel extends BaseViewModel {
 
 
     public void initData() {
-        List<String> test = new ArrayList<>();
-        test.add("测试一");
-        test.add("测试二");
-        test.add("测试三");
-        for (String s : test) {
-            NotificationItemViewModel itemViewModel = new NotificationItemViewModel(this,s);
+        List<NotificationData> notifications = new ArrayList<>();
+        notifications.add(new NotificationData(R.mipmap.icon_mi_remind, "系统通知", "欢迎使用记账本应用！", "2024-03-12 10:00"));
+        notifications.add(new NotificationData(R.mipmap.icon_mi_budget, "预算提醒", "您本月的支出已接近预算上限。", "2024-03-12 09:30"));
+        notifications.add(new NotificationData(R.mipmap.icon_bill_list, "账单提醒", "您有一笔待确认的支出账单。", "2024-03-11 18:20"));
+        
+        for (NotificationData data : notifications) {
+            NotificationItemViewModel itemViewModel = new NotificationItemViewModel(
+                this, 
+                data.title, 
+                data.content, 
+                data.time, 
+                data.iconResId
+            );
             observableList.add(itemViewModel);
+        }
+    }
+    
+    public static class NotificationData {
+        public int iconResId;
+        public String title;
+        public String content;
+        public String time;
+        
+        public NotificationData(int iconResId, String title, String content, String time) {
+            this.iconResId = iconResId;
+            this.title = title;
+            this.content = content;
+            this.time = time;
         }
     }
 
