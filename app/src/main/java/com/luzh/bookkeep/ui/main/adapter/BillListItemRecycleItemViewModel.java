@@ -53,11 +53,12 @@ public class BillListItemRecycleItemViewModel extends MultiItemViewModel<BillLis
     public BindingCommand imgOnClick = new BindingCommand(new BindingAction() {
         @Override
         public void call() {
-
+            //imgBillPhotoUrl 不是空的点击就可以弹窗查看照片
+            if (!StringUtils.isEmpty(imgBillPhotoUrl.get())) {
+                viewModel.showImagePreview(imgBillPhotoUrl.get());
+            }
         }
     });
-
-
     /**
      * 设置账单实体
      */

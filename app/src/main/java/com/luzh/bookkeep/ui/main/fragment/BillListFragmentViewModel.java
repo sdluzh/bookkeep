@@ -22,8 +22,10 @@ import com.luzh.bookkeep.ui.addbill.BillAddActivity;
 import com.luzh.bookkeep.ui.editbill.BillEditActivity;
 import com.luzh.bookkeep.ui.main.adapter.BillListItemRecycleItemViewModel;
 import com.luzh.bookkeep.ui.main.adapter.BillListRecycleItemViewModel;
+import com.luzh.bookkeep.ui.main.dialog.ImagePreviewDialog;
 import com.luzh.bookkeep.utils.DateUtils;
 import com.luzh.bookkeep.utils.PublicParms;
+import com.lxj.xpopup.XPopup;
 
 import java.io.Serializable;
 import java.text.DecimalFormat;
@@ -444,4 +446,21 @@ public int currentFilterType = 0; // 0-全部, 1-今日, 2-本周, 3-本月
         }
     }
 
+    public void showImagePreview(String imageUrl) {
+        //弹窗显示图片
+
+        //弹窗显示图片
+        if (mContext == null) {
+            return;
+        }
+
+        try {
+            // 使用 XPopup 显示自定义图片预览弹窗
+            new ImagePreviewDialog(mContext, imageUrl).show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            ToastUtils.showShort("图片加载失败");
+        }
+    }
 }
